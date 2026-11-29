@@ -55,7 +55,7 @@ Small, agreed steps. Status: ✅ done · ⏭️ current · (blank) planned.
 | 2.8 | First print of `style-specimen-a4`: grid dots 0.3 mm black (B2/B18, set in both calendar themes); grey looks checkered at every level → lightness from weight and size (provisional: printed from a browser, see 2.9; retest B, C, D, F from SumatraPDF); small text in Literata (`fonts.small`), not Literata 7pt; hairline vs thin hardly differ, F showed 2 levels not 3 → sheet E redone as a weight ladder in printer dots (neighbours, three-level scales) | ✅ |
 | 2.9 | Sheet E, first print: 1–4 dots (≤ 0.5 pt) looked the same. Cause: the print path, a browser rasterising the PDF. Printing from SumatraPDF fixes it (`docs/printing.md` → How to print) | ✅ |
 | 2.10 | Finish style calibration: one sheet at a time, until every choice is on paper and in code. A grid kind + step · C/D line and square grid style · E three-level weight scale → `weights` · F table hierarchy (reprint with new weights) · G sizes and styles · H x-height share → `grid-x-share` · fills without grey (weekend / holiday date column). Print from SumatraPDF (2.9) | ⏭️ |
-| 2.11 | Calibration from SumatraPDF (2026-11-29): B2/B18 confirmed (0.3 mm black dots) · grid lines C3/C15, D3/D15 → `grid-line` = hairline 0.25 pt at 50 % (grey pattern is the lesser evil; 35 % prints uneven) · rule levels E1 · E2 · E4 → `rule-weights` quiet 0.12 / regular 0.24 / strong 0.48 pt, used by both calendars · rules at 50 % grey (F6, `rule-grey`) · grid text x-height share per step: 5 mm 0.24, 3.55 mm 0.32 (H1/H4, H9/H12, `grid-x-shares`) · grid text baseline ⅔ of the descender above the row (H3/H11, `grid-baseline-share`) | ✅ |
+| 2.11 | Calibration from SumatraPDF (2026-11-29): B2/B18 confirmed (0.3 mm black dots) · grid lines C3/C15, D3/D15 → `grid-line` = hairline 0.25 pt at 50 % (grey pattern is the lesser evil; 35 % prints uneven) · rule levels E1 · E2 · E4 → `rule-weights` quiet 0.12 / regular 0.24 / strong 0.48 pt, used by both calendars · rules at 50 % grey (F6, `rule-grey`) · grid text x-height share per step: 5 mm 0.24, 3.55 mm 0.32 (H1/H4, H9/H12, `grid-x-shares`) · grid text baseline ⅔ of the descender above the row (H3/H11, `grid-baseline-share`) · fonts (G) settled as they are: Literata text and small, Caveat hand, named sizes unchanged | ✅ |
 
 ## Phase 3 — First real booklet
 
@@ -118,6 +118,7 @@ Design and decisions: [booklets/running-list-a6-jott-insert/README.md](booklets/
 | 7.2 | Booklet + calibration sheet (`calibrate=true`); print order `order=reading` for uncut test sheets; variants to their own files (`task print:variants`); print marks: fold and trim ticks at both ends of each half, no horizontal trim ticks | ✅ |
 | 7.3 | Modern chosen on paper: name field 4 % fill, no contour; axis 20 % 0.2 pt to the spine edge; dot 0.24 mm black; month line 20 % 0.2 pt | ✅ |
 | 7.4 | Print test again; validate the vertical offset (one page came out shorter): imposition measured exact (all halves 6.7 / 6.8 mm, cut at 148.5); printer recalibrated, booklet prints correctly. Modern is the default style | ✅ |
+| 7.5 | Final print (modern, 2027), cut, folded, in the Jottbook | ✅ |
 
 ## Later / open
 

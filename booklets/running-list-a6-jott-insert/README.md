@@ -11,6 +11,9 @@ Format: `a6-jott-insert` (85 × 148.5, 5 mm punched corners). Working area 77 ×
 Pages: cover, weekly Jan–Jun, weekly Jul–Dec, monthly (7 + 1 blank = 8). Design studio (true-scale mockups):
 https://claude.ai/artifact/B6mt7G6jXwKcYwh1KQMxeg
 
+**Status: done.** Modern, 2027: printed, cut, folded and in the Jottbook. Classic is built but not tuned on
+paper.
+
 ## Options
 
 Pass them as Typst inputs: `INPUTS="--input <name>=<value> …"`.
@@ -38,7 +41,8 @@ page. Related roles are judged together, so the others are shown at a *fitting* 
 calibration.typ: axis 20 % grey 0.2 pt, dot 0.24 mm), never varied: pick the axis, then the dot (or the other way round),
 update `fit`, print again. Three rows per value, the value printed in the first field (labels in English).
 `order=reading` puts the pages on the sheet as the booklet's spreads in order (2|3 4|5 front, 6|7 8|1 back),
-not the booklet imposition, so each row of the A4 is one spread (no cutting needed). Current sheet: month lines.
+not the booklet imposition, so each row of the A4 is one spread (no cutting needed). The last sheet (month
+lines) is kept in calibration.typ:
 
 | Side  | Top                                                  | Bottom                                                   |
 |-------|------------------------------------------------------|----------------------------------------------------------|
@@ -46,7 +50,8 @@ not the booklet imposition, so each row of the A4 is one spread (no cutting need
 | back  | 6–7 real weekly spread, month lines black 0.12 pt    | 8 \| 1 ladders: grey 0.3 \| 0.48 pt and black 0.12 – 0.25 \| grey 0.2 pt |
 
 Goal: the faintest look that still prints well, unless the layout needs clear separation. Chosen on paper:
-name field 4 % fill, no contour; axis 20 % grey 0.2 pt; dot 0.24 mm black (all in style.typ).
+name field 4 % fill, no contour; axis 20 % grey 0.2 pt; dot 0.24 mm black; month line 20 % grey 0.2 pt (all in
+style.typ).
 
 **Look:** every style choice is a role in [style.typ](style.typ) (one dictionary per style); the geometry
 (grid, rows, header rows, interval width, minimum name field) is the `preset` in the same file. The drawing is
@@ -99,9 +104,9 @@ split between the spine and the outer edge).
 
 ### Style roles
 
-Every line, dot and fill is drawn by a named role. These are starting values, to be tuned with test prints
-(greys become stipple on the black-only printer). In Typst: widths map to library weights where close
-(`hairline` 0.25 pt, `thin` 0.4 pt), dots to `dot-sizes.s` (classic) and 0.6 mm (modern).
+Every line, dot and fill is drawn by a named role (values in [style.typ](style.typ); greys print as a fine
+halftone on the black-only printer). Modern is chosen on paper; Classic keeps its starting values (library
+weights `hairline` 0.25 pt, `thin` 0.4 pt, dots `dot-sizes.s`).
 
 | Style   | Role            | Kind   | Width (mm)   | Black | Where |
 |---------|-----------------|--------|--------------|-------|-------|
@@ -111,10 +116,10 @@ Every line, dot and fill is drawn by a named role. These are starting values, to
 | Classic | `month-line`    | line   | 0.15         | 100%  | month (quarter) boundaries |
 | Classic | `week-dot`      | dot    | r 0.17       | 100%  | Dots: one per week per chore |
 | Classic | `week-line`     | line   | 0.06         | 100%  | Lines: between weeks |
-| Modern  | `name-field`    | fill   | –            | 8%    | rounded field per chore, tapers to a point |
-| Modern  | `chore-axis`    | line   | 0.1          | 40%   | from the field's tip to the page edge |
-| Modern  | `week-dot`      | dot    | r 0.3        | 40%   | on the axis, one per week |
-| Modern  | `month-line`    | line   | 0.15         | 20%   | month (quarter) boundaries |
+| Modern  | `name-field`    | fill   | –            | 4%    | rounded field per chore, tapers to a point; no contour |
+| Modern  | `chore-axis`    | line   | 0.07 (0.2 pt) | 20%  | from the field's tip to the spine edge / working-area edge |
+| Modern  | `week-dot`      | dot    | ⌀ 0.24       | 100%  | on the axis, one per week |
+| Modern  | `month-line`    | line   | 0.07 (0.2 pt) | 20%  | month (quarter) boundaries |
 
 ### Worth keeping in mind: quarter blocks (Q4)
 
@@ -135,8 +140,11 @@ the whole year at once; on 77 mm the name field gets 28.4 mm.
    decided which months go to the left page. The monthly section reuses the same build.
 4. **After the name field the page changes character:** the name is a table row, but the time part is about
    where marks go, so it moved from cells towards a per-chore axis with a dot per week.
-5. **Two styles:** that idea became Classic (table) and Modern (grey field flowing into the axis), with grey
-   levels set by eye and the styling split into named roles for test prints.
+5. **Two styles:** that idea became Classic (table) and Modern (grey field flowing into the axis), with the
+   styling split into named roles for test prints.
+6. **On paper:** a calibration sheet in the booklet's own format, one aspect per page against fitting values
+   for the rest, settled Modern at the faintest values that print well. Then a reprint to check the imposition,
+   and the final print went into the Jottbook.
 
 ## Later
 
