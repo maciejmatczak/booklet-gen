@@ -116,7 +116,7 @@ Design and decisions: [booklets/running-list-a6-jott-insert/README.md](booklets/
 | 7.1 | Design (studio mockups): Alastair-style tracker, weekly (half a year per spread) + monthly (year per spread); styles classic / classic-lines / modern by role | ✅ |
 | 7.2 | Booklet + calibration sheet (`calibrate=true`); print order `order=reading` for uncut test sheets; variants to their own files (`task print:variants`); print marks: fold and trim ticks at both ends of each half, no horizontal trim ticks | ✅ |
 | 7.3 | Modern chosen on paper: name field 4 % fill, no contour; axis 20 % 0.2 pt to the spine edge; dot 0.24 mm black; month line 20 % 0.2 pt | ✅ |
-| 7.4 | Print test again; validate the vertical offset (one page came out shorter) | ⏭️ |
+| 7.4 | Print test again; validate the vertical offset (one page came out shorter): imposition measured exact (all halves 6.7 / 6.8 mm, cut at 148.5); printer recalibrated, booklet prints correctly. Modern is the default style | ✅ |
 
 ## Later / open
 

@@ -17,15 +17,15 @@ Pass them as Typst inputs: `INPUTS="--input <name>=<value> …"`.
 
 | Input   | Values          | Default | What it does                                                        |
 |---------|-----------------|---------|---------------------------------------------------------------------|
-| `style` | `classic`       | ✓       | Table, black only: row rule per chore, a dot per week               |
-|         | `classic-lines` |         | Table, black only: row rule per chore, lines between weeks          |
-|         | `modern`        |         | Grey name field per chore flowing into its grey axis, dots on it    |
+| `style` | `modern`        | ✓       | Grey name field per chore flowing into its grey axis, dots on it (values chosen on paper) |
+|         | `classic`       |         | Table, black only: row rule per chore, a dot per week (not tuned on paper) |
+|         | `classic-lines` |         | Table, black only: row rule per chore, lines between weeks (not tuned on paper) |
 | `year`  | e.g. `2027`     | `2027`  | Year of the dates (weeks start on the year's Mondays)               |
 | `calibrate` | `true`      |         | Instead of the tracker: a calibration sheet for the modern style ([calibration.typ](calibration.typ)) |
 
 ```bash
 task preview -- running-list-a6-jott-insert
-task preview INPUTS="--input style=modern" -- running-list-a6-jott-insert
+task preview INPUTS="--input style=classic" -- running-list-a6-jott-insert
 task print:variants -- running-list-a6-jott-insert   # classic and modern, see variants
 task print INPUTS="--input calibrate=true --input order=reading" -- running-list-a6-jott-insert
 ```
