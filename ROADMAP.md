@@ -36,7 +36,7 @@ Two parts: **Booklets** (one section per booklet: what it is, its format, its st
 | [running-list-a6-jott-insert](#running-list-a6-jott-insert) | Recurring chores, Alastair method: weekly + monthly tracker for 2027 | `a6-jott-insert` | ✅ printed, in the Jottbook |
 | [calendar-a6-jott-insert](#calendar-a6-jott-insert) | Calendar 2027 as a day list to write in, next to a weekly planner | `a6-jott-insert` | ⏭️ test print |
 | [calendar-a6-home](#calendar-a6-home) | The same calendar on home A6 (where it was first built) | `a6-home` | ⏸️ on hold |
-| [Weekly planner](#weekly-planner) | Undated weekly planner | — | idea |
+| [weekly-a6-jott-insert](#weekly-a6-jott-insert) | Weekly planner, one week per page, a month per insert: habits, the week, tasks | `a6-jott-insert` | ⏭️ built, calibrate |
 
 ## running-list-a6-jott-insert
 
@@ -75,9 +75,24 @@ The calendar's first build (C2), on home A6 (105 × 148.5, no trimming). It shar
 `calendar-a6-jott-insert` but keeps its own theme, which doesn't have the C4 choices (fill, note ink) yet.
 On hold while the Jottbook calendar is finished.
 
-## Weekly planner
+## weekly-a6-jott-insert
 
-Undated. Left page: habits, the week's plan, a dot area. Right page: not decided yet, only dots for now.
+A weekly planner, one week per page on the 3.55 mm grid. A month of weeks makes one insert: it goes into the Jottbook
+for the month and comes out after. Dated by default (the first Monday is an input) or undated. Page, top to bottom (38 rows):
+week label (week number, date range) · habit tracker (≥ 16 habits as columns, faded alternate columns, 3-row header,
+one row a day with capital weekday letters P W Ś C P S N, rule before the weekend) · **Tydzień** (date + weekday letter,
+Mon–Fri 2 rows, Sat–Sun 4 rows, dots to write on) · **Zadania** (two columns). The three heading rows are tinted bands
+under a 1 pt black rule, names centred. Mockup: [artifact](https://claude.ai/artifact/Lf3R72zoBxQuz5c3som6Ru).
+
+| #   | Step                                                          | Status |
+|-----|---------------------------------------------------------------|--------|
+| W1 | Design (mockups): baseline page; section splits compared (edge strip, legend, ribbon, black bands, hanging tabs, then double rule, tinted band, black pill) → ribbon layout with tinted heading bands | ✅ |
+| W2 | Build `booklets/weekly-a6-jott-insert/`: the page in Typst on the library grid and rule levels, one `theme` + `layout` by role in `style.typ`; cover with month and year; inputs `YEAR` + `month` (a week belongs to the month of its Thursday: 4–5 weeks, 8 pages), `dated=false` (write-in lines), `weeks` (undated); build fails below 16 habit columns. Options: [README](booklets/weekly-a6-jott-insert/README.md) | ✅ |
+| W3 | Calibration sheet (`calibrate=true`): heading band tint (8 % on screen; ladder around it), habit column fade (4 %), black heading rule | ⏭️ |
+| W4 | Test print a month: cut, trim, punch, fold, use it for a week; review habit header writing room, Zadania size | |
+| W5 | Final print | |
+
+Later: the right-hand page as a different page (not decided; for now every page is a week).
 
 ---
 
