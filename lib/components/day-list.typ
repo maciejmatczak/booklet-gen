@@ -118,12 +118,11 @@
 
 // ==== one day ====
 
-// Where the day facts come from: the real calendar data (lib/data.typ). A calibration sheet passes
-// its own, to show every case on one page.
-#let real-data = (info: day-info, family: day-family)
+// data: where the day facts come from, (info: d => …, family: d => …): calendar-data(year) from
+// lib/data.typ for a booklet, made-up days for a calibration sheet. Always passed, never assumed.
 
 // Day off: weekend or public holiday.
-#let is-off(d, data: real-data) = d.weekday() >= 6 or (data.info)(d).holidays.len() > 0
+#let is-off(d, data) = d.weekday() >= 6 or (data.info)(d).holidays.len() > 0
 
 // Secondary notes of a day, right-aligned on grid rows, as (row, content, font) triples.
 //   top, from the first row down:     calendar markings on one line (week number on Mondays,
@@ -131,7 +130,7 @@
 //   bottom, from the last row up:     birthdays and name days (icon + name), at most 2 rows
 // When a side runs out of rows, its last row takes the rest, joined.
 // Only for grids where a day has enough rows (3.55 mm: 4); 5 mm is not implemented yet.
-#let day-notes(d, preset, theme, data: real-data) = {
+#let day-notes(d, preset, theme, data) = {
   if preset.at("notes", default: none) != "rows" {
     panic("day notes: not implemented for this grid (" + repr(preset.step) + "); use grid=3.55mm")
   }
@@ -159,11 +158,11 @@
 }
 
 // g: page geometry from day-list-page (x(i), width, n-steps); y0: top of the day; notes: from day-notes.
-#let day-row(d, preset, theme, g, y0, notes, first-on-page: false, data: real-data) = {
+#let day-row(d, preset, theme, data, g, y0, notes, first-on-page: false) = {
   let s = preset.step
   let pitch = preset.rows-per-line * s
   let wd = d.weekday() // 1 = Monday
-  let off = is-off(d, data: data)
+  let off = is-off(d, data)
   let x-tab = (g.x)(0)
   let tab-w = preset.tab-steps * s
   let x-end = (g.x)(g.n-steps)
@@ -196,7 +195,7 @@
 
 // ==== one page ====
 
-#let day-list-page(days, preset, theme, data: real-data) = context {
+#let day-list-page(days, preset, theme, data) = context {
   let s = preset.step
   let box = current-work-box()
   let right-page = is-right()
@@ -208,8 +207,8 @@
   let y-list = preset.header-rows * s
   let rpd = preset.rows-per-day
   let n-day-rows = days.len() * rpd
-  let offs = days.map(d => is-off(d, data: data))
-  let notes = days.map(d => day-notes(d, preset, theme, data: data))
+  let offs = days.map(d => is-off(d, data))
+  let notes = days.map(d => day-notes(d, preset, theme, data))
 
   // no dot under a rule, or in the date column of a box or a day off
   let skip(k, j) = {
@@ -231,7 +230,7 @@
       else { put(x(0), y-list - 1.6mm, title) }
       put(x(0), y-list, line(length: x(n-steps) - x(0), stroke: theme.rules.top))
       for (k, d) in days.enumerate() {
-        day-row(d, preset, theme, g, y-list + k * rpd * s, notes.at(k), first-on-page: k == 0, data: data)
+        day-row(d, preset, theme, data, g, y-list + k * rpd * s, notes.at(k), first-on-page: k == 0)
       }
     }
   })

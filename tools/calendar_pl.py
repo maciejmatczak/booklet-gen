@@ -4,10 +4,11 @@ Typst computes dates, weekdays and grids itself; this only adds what it can't kn
   holidays     days off (the `holidays` library, Polish names)
   observances  recognizable days that are not days off (our own rules below)
 
-Output: one entry per day in the range, keyed "YYYY-MM-DD":
+Output: one entry per day for a booklet year, keyed "YYYY-MM-DD", from 1 December of the year before to
+31 January of the year after (a month either side, for page titles and spreads across the new year):
   {"2027-02-14": {"holidays": [], "observances": ["Walentynki"]}, ...}
 
-Usage: uv run tools/calendar_pl.py --from 2026-12-01 --to 2028-01-31 --out data/public/calendar-pl-2027.json
+Usage: uv run tools/calendar_pl.py --year 2027 --out data/public/calendar-pl-2027.json   (task data YEAR=2027)
 """
 
 import argparse
@@ -85,11 +86,10 @@ def calendar(start: date, end: date) -> dict[str, dict[str, list[str]]]:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--from", dest="start", type=date.fromisoformat, required=True)
-    p.add_argument("--to", dest="end", type=date.fromisoformat, required=True)
+    p.add_argument("--year", type=int, required=True, help="booklet year; data covers Dec of year-1 to Jan of year+1")
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args()
-    data = calendar(a.start, a.end)
+    data = calendar(date(a.year - 1, 12, 1), date(a.year + 1, 1, 31))
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"→ {a.out}: {len(data)} days")

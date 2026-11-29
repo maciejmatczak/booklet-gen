@@ -137,6 +137,7 @@ Output, one entry per day in the range (committed, so builds don't need Python):
 | F4.3 | `task data`: runs the generator, skipped when up to date (Taskfile `sources` / `generates`) | ✅ |
 | F4.4 | `lib/data.typ`: `calendar-pl`, `day-key(d)`, `day-info(d)`; used by the calendars | ✅ |
 | F4.5 | Private family calendar: Google Calendar export (manual, safest) saved as `data/private/family_calendar.ics` → `tools/calendar_private.py` → `family_calendar.json` (gitignored), birthdays + name days only; `task data:private`, empty days without the `.ics`; `day-family(d)` in `lib/data.typ` | ✅ |
+| F4.6 | Time is explicit: dated booklets require `YEAR` (calendars, running list), data per year (`task data YEAR=…` → `calendar-pl-<year>.json`, `family_calendar-<year>.json`, Dec of the year before → Jan of the year after), loaded with `calendar-data(year)`; missing year, file or day stops the build; output files carry the year (`calendar-2027-a6-jott-insert.pdf`) | ✅ |
 
 General name days (imieniny): skipped. There's no open dataset, and full lists are too long for an A6 day cell.
 Family name days come from F4.5.

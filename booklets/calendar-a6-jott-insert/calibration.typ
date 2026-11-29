@@ -1,6 +1,7 @@
 // Calibration sheet, on the booklet's own format: 8 pages, one A4 sheet. Print from SumatraPDF,
 // as spreads in order (not the booklet imposition):
-//   task print INPUTS="--input calibrate=true --input order=reading" -- calendar-a6-jott-insert
+//   task print YEAR=2027 INPUTS="--input calibrate=true --input order=reading" -- calendar-a6-jott-insert
+// (the made-up days are fixed in 2027, whatever the year)
 //
 // Every page shows the same days, 25 October – 2 November 2027, with made-up notes so that every
 // annotation case is on the page (see _sample below). Everything not under test is the theme as it is.
@@ -69,7 +70,7 @@
   let days = days-between(_d(10, 25), _d(11, 2))
   for (i, (label, vary)) in variants.enumerate() {
     if i > 0 { pagebreak() }
-    day-list-page(days, preset, vary(theme), data: sample-data)
+    day-list-page(days, preset, vary(theme), sample-data)
     // the variant, in the bottom margin under the list
     place(bottom + left, dy: 4mm, txt(sizes.small, strong(label)))
   }

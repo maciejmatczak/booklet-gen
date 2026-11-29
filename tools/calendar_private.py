@@ -5,11 +5,13 @@ Reads a Google Calendar export, expands yearly repeats into the date range and k
   "🎉 <name> ma imieniny"  → namedays
 Everything else is ignored. Names are stored without emoji; the booklet decides how to mark them.
 
-Output: one entry per day in the range, keyed "YYYY-MM-DD", written next to the input (same name, .json):
+Output: one entry per day for a booklet year, keyed "YYYY-MM-DD", from 1 December of the year before to
+31 January of the year after (as tools/calendar_pl.py):
   {"2027-09-14": {"birthdays": ["…"], "namedays": []}, ...}
 A missing input still writes the file with empty days, so booklets compile on a fresh clone.
 
-Usage: uv run tools/calendar_private.py --from 2026-12-01 --to 2028-01-31 data/private/family_calendar.ics
+Usage: uv run tools/calendar_private.py --year 2027 --out data/private/family_calendar-2027.json data/private/family_calendar.ics
+       (task data YEAR=2027)
 """
 
 import argparse
@@ -60,12 +62,12 @@ def calendar(ics: Path, start: date, end: date) -> dict[str, dict[str, list[str]
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--from", dest="start", type=date.fromisoformat, required=True)
-    p.add_argument("--to", dest="end", type=date.fromisoformat, required=True)
+    p.add_argument("--year", type=int, required=True, help="booklet year; data covers Dec of year-1 to Jan of year+1")
+    p.add_argument("--out", type=Path, required=True)
     p.add_argument("ics", type=Path)
     a = p.parse_args()
-    data = calendar(a.ics, a.start, a.end)
-    out = a.ics.with_suffix(".json")
+    data = calendar(a.ics, date(a.year - 1, 12, 1), date(a.year + 1, 1, 31))
+    out = a.out
     out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     n = sum(len(v) for day in data.values() for v in day.values())
     print(f"→ {out}: {len(data)} days, {n} events")

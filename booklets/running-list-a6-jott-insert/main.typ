@@ -5,7 +5,7 @@
 //   task build -- running-list-a6-jott-insert
 //   task build INPUTS="--input style=modern" -- running-list-a6-jott-insert
 //   style: modern (grey fields, axes; default, chosen on paper) | classic (table, dot per week) | classic-lines (table, lines between weeks)
-//   year:  2027
+//   year:  required, from YEAR: task build YEAR=2027 -- running-list-a6-jott-insert
 //   calibrate: true → instead of the tracker, a calibration sheet for the modern style (calibration.typ)
 #import "/lib/lib.typ": *
 #import "style.typ": preset, styles, cover
@@ -15,7 +15,7 @@
 #let style-choice = sys.inputs.at("style", default: "modern")
 #assert(style-choice in styles, message: "style must be one of: " + styles.keys().join(", "))
 #let st = styles.at(style-choice)
-#let year = int(sys.inputs.at("year", default: "2027"))
+#let year = year-input() // required: task build YEAR=2027 -- running-list-a6-jott-insert
 #let calibrate = sys.inputs.at("calibrate", default: "false") == "true"
 
 #let fmt = a6-jott-insert

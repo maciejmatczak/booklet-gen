@@ -7,8 +7,8 @@ Exploration of printable booklet templates built with Typst.
 ```bash
 mise install   # pinned tools: typst, tinymist, task, uv (see mise.toml)
 task setup     # everything else: Python env, fonts; safe to re-run
-task preview -- calendar-a6-home
-task data      # regenerate data/ (after a new calendar export or a generator change)
+task data YEAR=2027                              # data for a year: holidays + family dates
+task preview YEAR=2027 -- calendar-a6-jott-insert
 ```
 
 ## Layout
@@ -18,8 +18,8 @@ task data      # regenerate data/ (after a new calendar export or a generator ch
 | `lib/`          | Shared Typst library: formats, template, style, data (`lib.typ` imports all) |
 | `lib/components/` | Reusable design components                                   |
 | `booklets/`     | Concrete booklets — one folder each, fixed physical format     |
-| `data/public/`  | Generated data, committed (`calendar-pl-2027.json`: Polish holidays + observances) |
-| `data/private/` | Personal data, gitignored: `family_calendar.ics` (Google Calendar export) → `.json` |
+| `data/public/`  | Generated data per year, committed (`calendar-pl-<year>.json`: Polish holidays + observances) |
+| `data/private/` | Personal data, gitignored: `family_calendar.ics` (Google Calendar export) → `family_calendar-<year>.json` |
 | `tools/`        | Python helpers that generate data                              |
 | `fonts/`        | Fonts, downloaded by `task setup:fonts` (gitignored)           |
 | `build/`        | Output (PDF/PNG), gitignored, safe to delete                   |
@@ -52,7 +52,10 @@ reusing the same components. Lowercase, hyphens. Settings such as the year or a 
 
 - Booklet choices come in as Typst inputs (`sys.inputs`, with defaults in `main.typ`); each booklet's
   `README.md` lists its options:
-  `task build INPUTS="--input grid=3.55mm" -- calendar-a6-home`.
+  `task build YEAR=2027 INPUTS="--input paging=month" -- calendar-a6-jott-insert`.
+- **Time is explicit.** Dated booklets require the year (`YEAR=2027`, Typst `--input year=2027`, read with
+  `year-input()`); their data is generated per year (`task data YEAR=2027`) and loaded with `calendar-data(year)`
+  from `lib/data.typ`. Nothing defaults to a year; a missing year, file or day stops the build. Output files carry the year.
   The inputs become part of the output name, so variants don't overwrite each other:
   `build/calendar-a6-home-grid-3.55mm.pdf`. A booklet can list its variants in `booklets/<name>/variants`
   (one INPUTS line each); `task print:variants -- <name>` prints them all.

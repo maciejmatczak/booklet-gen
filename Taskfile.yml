@@ -1,20 +1,36 @@
 version: "3"
 
-# Usage: task <name> -- <booklet>      e.g.  task preview -- calendar-a6-home
-# The booklet name is the folder under booklets/.
+# Usage: task <name> -- <booklet>      e.g.  task preview YEAR=2027 -- calendar-a6-jott-insert
+# The booklet name is the folder under booklets/. Dated booklets (calendars, the running list) need YEAR;
+# their data too: task data YEAR=2027.
 
 vars:
   BOOKLET: "{{.CLI_ARGS}}"
   SRC: "booklets/{{.CLI_ARGS}}/main.typ"
   OUT: "build/{{.CLI_ARGS}}"
-  # Optional booklet choices: task build INPUTS="--input grid=3.55mm" -- calendar-a6-home
+  # The year of a dated booklet and of its data: YEAR=2027. Passed to Typst as --input year=….
+  YEAR: ""
+  # Optional booklet choices: task build YEAR=2027 INPUTS="--input paging=month" -- calendar-a6-jott-insert
   # (defined before TYPST_FLAGS: Task resolves vars in order)
   INPUTS: ""
   # Shared Typst flags: repo root for /lib, /data imports; fonts from task setup:fonts.
-  TYPST_FLAGS: --root . --font-path fonts {{.INPUTS}}
-  # Output name: the booklet, plus its inputs when given, so variants don't overwrite each other:
-  #   INPUTS="--input style=modern" → build/running-list-a6-jott-insert-style-modern.pdf
-  NAME: '{{.CLI_ARGS}}{{if .INPUTS}}-{{.INPUTS | replace "--input " "" | trim | replace " " "-" | replace "=" "-"}}{{end}}'
+  TYPST_FLAGS: --root . --font-path fonts{{if .YEAR}} --input year={{.YEAR}}{{end}} {{.INPUTS}}
+  # Output name: <content>-<year>-<format>, plus the inputs when given, so years and variants don't overwrite
+  # each other. The year goes before the format (booklet names end with a format name from lib/formats.typ):
+  #   YEAR=2027 -- calendar-a6-jott-insert                       → build/calendar-2027-a6-jott-insert.pdf
+  #   YEAR=2027 INPUTS="--input style=modern" -- running-list-a6-jott-insert
+  #                                                               → build/running-list-2027-a6-jott-insert-style-modern.pdf
+  NAME:
+    sh: |
+      b="{{.CLI_ARGS}}"; y="{{.YEAR}}"
+      if [ -n "$y" ]; then
+        n="$b-$y"
+        for f in $(sed -n 's/^ *name: "\(.*\)",$/\1/p' lib/formats.typ); do
+          case "$b" in *-"$f") n="${b%-$f}-$y-$f"; break;; esac
+        done
+        b="$n"
+      fi
+      echo "$b{{if .INPUTS}}-{{.INPUTS | replace "--input " "" | trim | replace " " "-" | replace "=" "-"}}{{end}}"
 
 tasks:
   default:
@@ -31,7 +47,7 @@ tasks:
       - task: setup:tools
       - task: setup:python
       - task: setup:fonts
-      - task: data # private data JSON must exist for booklets to compile (empty if no .ics)
+      # data is per year: task data YEAR=2027 (calendars need it for their year)
 
   setup:tools:
     desc: Install pinned tools from mise.toml (typst, tinymist, task, uv)
@@ -105,32 +121,43 @@ tasks:
 
   # ---- data ----
 
+  _require-year:
+    internal: true
+    preconditions:
+      - sh: '[ -n "{{.YEAR}}" ]'
+        msg: "Pass the year, e.g.: task data YEAR=2027"
+
   data:
-    desc: Generate all data (public + private), 2026-12 → 2028-01
+    desc: "Generate all data for a year (public + private), Dec of YEAR-1 → Jan of YEAR+1: task data YEAR=2027"
+    deps: [_require-year]
     cmds:
       - task: data:public
+        vars: { YEAR: "{{.YEAR}}" }
       - task: data:private
+        vars: { YEAR: "{{.YEAR}}" }
 
   data:public:
-    desc: Polish holidays + observances → data/public/calendar-pl-2027.json (committed)
+    desc: "Polish holidays + observances → data/public/calendar-pl-<YEAR>.json (committed)"
+    deps: [_require-year]
     sources:
       - tools/calendar_pl.py
       - uv.lock
     generates:
-      - data/public/calendar-pl-2027.json
+      - data/public/calendar-pl-{{.YEAR}}.json
     cmds:
-      - uv run tools/calendar_pl.py --from 2026-12-01 --to 2028-01-31 --out data/public/calendar-pl-2027.json
+      - uv run tools/calendar_pl.py --year {{.YEAR}} --out data/public/calendar-pl-{{.YEAR}}.json
 
   data:private:
-    desc: "Birthdays + name days: data/private/family_calendar.ics → .json (gitignored; empty days if the .ics is missing)"
+    desc: "Birthdays + name days: data/private/family_calendar.ics → family_calendar-<YEAR>.json (gitignored; empty days if the .ics is missing)"
+    deps: [_require-year]
     sources:
       - tools/calendar_private.py
       - uv.lock
       - data/private/family_calendar.ics
     generates:
-      - data/private/family_calendar.json
+      - data/private/family_calendar-{{.YEAR}}.json
     cmds:
-      - uv run tools/calendar_private.py --from 2026-12-01 --to 2028-01-31 data/private/family_calendar.ics
+      - uv run tools/calendar_private.py --year {{.YEAR}} --out data/private/family_calendar-{{.YEAR}}.json data/private/family_calendar.ics
 
   # ---- booklets ----
 
@@ -138,7 +165,7 @@ tasks:
     internal: true
     preconditions:
       - sh: '[ -n "{{.BOOKLET}}" ]'
-        msg: "Pass a booklet name after --, e.g.: task preview -- calendar-a6-home"
+        msg: "Pass a booklet name after --, e.g.: task preview YEAR=2027 -- calendar-a6-jott-insert"
       - sh: '[ -f "{{.SRC}}" ]'
         msg: "Not found: {{.SRC}}"
 
@@ -189,7 +216,7 @@ tasks:
     cmds:
       # a fresh `task` per variant: top-level vars (TYPST_FLAGS, NAME) are computed from INPUTS once per run
       - for: { var: VARIANTS, split: "\n" }
-        cmd: task print INPUTS="{{.ITEM}}" -- {{.BOOKLET}}
+        cmd: task print YEAR="{{.YEAR}}" INPUTS="{{.ITEM}}" -- {{.BOOKLET}}
 
   calibration:
     desc: "Duplex calibration sheet into build/duplex-calibration.pdf (raw printer: print at 100%, duplex, long edge)"
