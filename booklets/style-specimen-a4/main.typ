@@ -106,12 +106,14 @@
 
 #let days = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 // roles: frame (outline + header rule), section (before the weekend), inner (rows, columns)
-#let week-table(frame, section, inner) = {
+// inner-v: the inner columns, if they differ from the inner rows (none: rows only)
+#let week-table(frame, section, inner, inner-v: auto) = {
+  let iv = if inner-v == auto { inner } else { inner-v }
   set text(size: sizes.small)
   table(
     columns: (10mm, 1fr, 7mm), rows: 4.6mm, align: horizon, inset: (x: 1.5mm), stroke: none,
-    table.vline(x: 0, stroke: frame), table.vline(x: 1, stroke: inner),
-    table.vline(x: 2, stroke: inner), table.vline(x: 3, stroke: frame),
+    table.vline(x: 0, stroke: frame), table.vline(x: 1, stroke: iv),
+    table.vline(x: 2, stroke: iv), table.vline(x: 3, stroke: frame),
     table.hline(stroke: frame),
     table.header([*Day*], [*Plan*], [*✓*]),
     table.hline(stroke: frame),
@@ -171,32 +173,21 @@
 #txt(sizes.tiny)[Now in `lib/style.typ`: hairline 0.25 pt ≈ 2 dots · thin 0.4 pt ≈ 3 · regular 0.6 pt = 5 · strong 1 pt ≈ 8 · heavy 1.5 pt ≈ 12.]
 
 // =====================================================================
-// F · faint tables
+// F · faint tables: how grey can a table go?
 // =====================================================================
+// A table always has three levels: frame = strong, section = regular, inner = quiet
+// (rule-weights from E1 · E2 · E4). Those stay fixed; the only variable is the grey of all lines.
 #pagebreak()
 #code-counter.update(0)
-#sheet("F", "Faint tables", [How faint can a table go and still read? Left: hierarchy by weight, all one grey. Right: hierarchy by grey, light weights.])
-#let role(name, w, g) = [#name #w #pt(weights.at(w)) #pct(greys.at(g))]
-// left: strong / regular / hairline, the whole table in one grey
-#let by-weight = greys.keys().map(g => (("strong", g), ("regular", g), ("hairline", g)))
-// right: thin / thin / hairline, the hierarchy in grey
-#let by-grey = (
-  (("thin", "black"), ("thin", "mid"), ("hairline", "mid")),
-  (("thin", "dark"), ("thin", "light"), ("hairline", "light")),
-  (("thin", "mid"), ("hairline", "mid"), ("hairline", "light")),
-  (("hairline", "mid"), ("hairline", "light"), ("hairline", "light")),
-)
+#sheet("F", "Faint tables", [*Pick 1 table:* the lightest grey where you still see the three levels and every line prints clean (no broken or uneven lines). Fixed: frame strong #pt(rule-weights.strong) · section regular #pt(rule-weights.regular) · rows and columns quiet #pt(rule-weights.quiet). Variable: the grey of all lines. Text stays black.])
+#let table-greys = (100%, 90%, 80%, 70%, 60%, 50%, 40%, 30%)
+#let grey-rule(level, g) = (paint: ink(g), thickness: rule-weights.at(level))
 #grid(columns: (1fr, 1fr), column-gutter: 8mm, row-gutter: 6mm,
-  ..range(8).map(k => if calc.even(k) { by-weight.at(int(k / 2)) } else { by-grey.at(int(k / 2)) }).map(t => {
-    let ((fw, fg), (sw, sg), (iw, ig)) = t
-    block(breakable: false, {
-      tag(next-code("F"), ())
-      v(0.5mm)
-      txt(sizes.tiny)[#role("frame", fw, fg) · #role("section", sw, sg) · #role("inner", iw, ig)]
-      v(1mm)
-      week-table(pen(fw, grey: fg), pen(sw, grey: sg), pen(iw, grey: ig))
-    })
-  }))
+  ..table-greys.map(g => block(breakable: false, {
+    tag(next-code("F"), ([lines #pct(g)],))
+    v(1.5mm)
+    week-table(grey-rule("strong", g), grey-rule("regular", g), grey-rule("quiet", g))
+  })))
 
 // =====================================================================
 // G · fonts
@@ -226,32 +217,41 @@
 }
 
 // =====================================================================
-// H · text on grid rows
+// H · text on grid rows: how low does the text sit?
 // =====================================================================
-// Text on a grid row takes its size from the step: x-height = share × step (lib/style.typ → grid-size).
-// The share is the decision; it applies to every font at once.
+// Size is set (lib/style.typ → grid-x-shares, H1/H4 · H9/H12). This sheet picks the baseline:
+// how far above the grid row the text sits, as a share of the font's descender depth (tails of g, j, y).
+// Left half on dots; right half over a quiet rule, like a day's last row above the day rule.
 #pagebreak()
 #code-counter.update(0)
-#sheet("H", "Text on grid rows", [Printed notes sitting on a grid row (holidays, birthdays): which x-height share of the step? Now: #grid-x-share.])
-#let shares = (0.24, 0.28, 0.32)
-#let on-row(step, font, share, body) = {
-  let size = step * share / font-metrics.at(font).x
-  let lift = size * font-metrics.at(font).desc + 0.1mm
-  box(width: 100%, height: 2 * step + 0.01mm, {
-    place(dots(step: step, dot: dot-sizes.s)) // the chosen grid dot (B2/B18)
-    place(dx: step, dy: 2 * step - lift, text(font: font, size: size, top-edge: "baseline", bottom-edge: "baseline", body))
+#sheet("H", "Text on grid rows", [*Pick 1 height per step* (the same for both fonts): where printed notes sit on a grid row. Lifted = descenders clear the row; on the line = like handwriting, tails hang below. Left half on dots, right half over a rule (a day's last row): check the tails there too. Size is fixed: 5 mm share #grid-x-share(steps.standard) · 3.55 mm share #grid-x-share(steps.weeks).])
+// (label, share of descender depth, extra)
+#let lifts = (
+  ([on the line], 0, 0mm),
+  ([⅓ descender], 1 / 3, 0mm),
+  ([⅔ descender (now)], 2 / 3, 0mm),
+  ([descender + 0.1 mm], 1, 0.1mm),
+)
+#let on-row(step, font, lift, body) = {
+  let size = grid-size(step, font)
+  let half = 62mm // half of the sample column (A4 text width 186 mm − 62 mm labels)
+  box(width: 2 * half, height: 2 * step + 0.01mm, {
+    place(top + left, dots(width: half, height: 2 * step + 0.01mm, step: step, dot: dot-sizes.s))
+    place(top + left, dx: half + step, dy: 2 * step, line(length: half - step, stroke: rule("quiet")))
+    let t = text(font: font, size: size, top-edge: "baseline", bottom-edge: "baseline", body)
+    for x in (step, half + 2 * step) { place(top + left, dx: x, dy: 2 * step - lift, t) }
   })
 }
 #for s in (steps.standard, steps.weeks) {
   subhead[#step-name(s) step]
   for font in (fonts.text, fonts.hand) {
-    for sh in shares {
-      let size = s * sh / font-metrics.at(font).x
+    for (lname, f, extra) in lifts {
+      let lift = grid-size(s, font) * font-metrics.at(font).desc * f + extra
       grid(columns: (62mm, 1fr), align: bottom,
-        pad(bottom: 0.6mm, tag(next-code("H"), ([share #sh], font, pt(size)))),
-        on-row(s, font, sh)[Święto Niepodległości · Imieniny Marcina · T45 · LISTOPAD],
+        pad(bottom: 0.6mm, tag(next-code("H"), (lname, font, [lift #mm(lift)]))),
+        on-row(s, font, lift)[Imieniny Jerzego · gry, ję],
       )
-      v(1mm)
+      v(1.5mm)
     }
   }
 }

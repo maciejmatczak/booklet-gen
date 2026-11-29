@@ -53,14 +53,14 @@
   holiday: (font: fonts.small, style: "italic"),                  // holidays and observances
   person: (font: fonts.hand),                                      // birthdays, name days (+ icon)
   separator: "  ·  ",
-  // lines
+  // lines: rule levels from lib/style.typ (specimen E)
   rules: (
-    top: pen("regular"),   // under the page title
-    day: pen("hairline"),  // between days
-    week: pen("regular"),  // after Sunday
-    month: pen("strong"),  // above the first day of a month
+    top: rule("regular"),   // under the page title
+    day: rule("quiet"),      // between days
+    week: rule("regular"),  // after Sunday
+    month: rule("strong"),  // above the first day of a month
   ),
-  date-box: pen("hairline"), // same as the day rule: no bump where they meet
+  date-box: rule("quiet"), // same as the day rule: no bump where they meet
   // fills
   day-off-fill: luma(88%),                       // date column on weekends and holidays
   grid-dot: (size: dot-sizes.s, paint: black),     // 0.3 mm, black (specimen B2/B18)

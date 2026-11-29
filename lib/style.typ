@@ -18,15 +18,6 @@
   "Caveat": (cap: 0.61, x: 0.4, desc: 0.245),
 )
 
-// Text set on a grid row takes its size from the grid, not from a fixed size:
-// its lowercase (x-height) is this share of the grid step, whatever the font,
-// so different fonts on one grid look the same size (3.55 mm → Literata ≈ 5.6 pt, Caveat ≈ 7.1 pt).
-#let grid-x-share = 0.28
-#let grid-size(step, font) = step * grid-x-share / font-metrics.at(font).x
-// Baseline of grid text, measured up from the row's bottom line: text sits on the line like
-// writing does, descenders just clear of it (it would look afloat if centred in the row).
-#let grid-baseline-lift(step, font) = grid-size(step, font) * font-metrics.at(font).desc + 0.1mm
-
 // Below this size, use fonts.small.
 #let small-threshold = 7.5pt
 
@@ -72,11 +63,50 @@
 // A stroke from named options: pen("hairline"), pen("thin", dash: "dotted"), pen("thin", grey: "mid").
 #let pen(weight, dash: "solid", grey: "black") = (paint: ink(greys.at(grey)), thickness: weights.at(weight), dash: dashes.at(dash))
 
+// Rule levels for page structure, black, in printer dots (600 dpi, 1 dot = 0.12 pt).
+// Chosen on paper from SumatraPDF (specimen E1 · E2 · E4, 2026-11-29). One level per role:
+//   quiet:   between days, date box; table rows and columns
+//   regular: after a week, under a page title; table section (before the weekend)
+//   strong:  above a new month; table frame and header
+#let rule-weights = (
+  quiet: 0.12pt,   // 1 dot
+  regular: 0.24pt, // 2 dots
+  strong: 0.48pt,  // 4 dots
+)
+// All rules print at 50 % grey, like the grid lines (specimen F6, 2026-11-29): three levels by weight, one grey.
+#let rule-grey = greys.mid
+#let rule(level) = (paint: ink(rule-grey), thickness: rule-weights.at(level))
+
+// Grid lines (lined and squared paper), both steps: hairline at 50 % grey (specimen C3/C15, D3/D15,
+// 2026-11-29). The grey shows a printer pattern, but solid black reads too heavy: the lesser evil.
+// 35 % gave lines that print darker at random (D4).
+#let grid-line = pen("hairline", grey: "mid")
+
 // ---- grids ----
 #let steps = (
   standard: 5mm,
   weeks: 3.55mm, // Hobonichi Weeks
 )
+// ---- text on grid rows ----
+// Text set on a grid row takes its size from the grid, not from a fixed size:
+// its lowercase (x-height) is a share of the grid step, whatever the font,
+// so different fonts on one grid look the same size.
+// Chosen on paper per step (specimen H1/H4, H9/H12, 2026-11-29); both give an x-height of ≈ 1.15–1.2 mm:
+//   5 mm:    0.24 → Literata ≈ 6.7 pt, Caveat ≈ 8.5 pt
+//   3.55 mm: 0.32 → Literata ≈ 6.35 pt, Caveat ≈ 8.05 pt
+#let grid-x-shares = (standard: 0.24, weeks: 0.32)
+#let grid-x-share(step) = {
+  let key = steps.keys().find(k => steps.at(k) == step)
+  assert(key != none and key in grid-x-shares, message: "no grid-x-share for step " + repr(step))
+  grid-x-shares.at(key)
+}
+#let grid-size(step, font) = step * grid-x-share(step) / font-metrics.at(font).x
+// Baseline of grid text, measured up from the row's bottom line: ⅔ of the descender depth, so text
+// sits close to the row like writing, tails just touching it (specimen H3/H11, 2026-11-29; the full
+// descender + 0.1 mm looked afloat).
+#let grid-baseline-share = 2 / 3
+#let grid-baseline-lift(step, font) = grid-size(step, font) * font-metrics.at(font).desc * grid-baseline-share
+
 #let dot-sizes = (
   xs: 0.2mm,
   s: 0.3mm, // chosen on paper (specimen B2/B18): 0.3 mm, black, on both steps
@@ -113,13 +143,13 @@
   })
 }
 
-#let lines(width: 100%, height: 100%, step: steps.standard, stroke: pen("hairline"), phase: 0mm) = {
+#let lines(width: 100%, height: 100%, step: steps.standard, stroke: grid-line, phase: 0mm) = {
   _grid-area(width, height, (w, h) => {
     for y in _ticks(h, step, top, phase) { place(dx: 0mm, dy: y, line(length: w, stroke: stroke)) }
   })
 }
 
-#let squares(width: 100%, height: 100%, step: steps.standard, stroke: pen("hairline"), anchor-x: left, phase: (0mm, 0mm)) = {
+#let squares(width: 100%, height: 100%, step: steps.standard, stroke: grid-line, anchor-x: left, phase: (0mm, 0mm)) = {
   _grid-area(width, height, (w, h) => {
     for y in _ticks(h, step, top, phase.at(1)) { place(dx: 0mm, dy: y, line(length: w, stroke: stroke)) }
     for x in _ticks(w, step, anchor-x, phase.at(0)) { place(dx: x, dy: 0mm, line(length: h, angle: 90deg, stroke: stroke)) }
