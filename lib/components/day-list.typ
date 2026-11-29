@@ -239,13 +239,14 @@
 // ==== title page ====
 
 // The cover page: what it is, the year large, the span; a little above the middle.
-#let title-page(year, theme) = {
+// span: the subtitle under the year (the months covered).
+#let title-page(year, theme, span: "styczeń – grudzień") = {
   let c = theme.cover
   let t(role, body) = align(center, in-role(role, body, baseline: false))
   place(horizon + center, dy: -10mm, stack(dir: ttb, spacing: 0pt,
     t(c.label, upper("kalendarz")), v(4mm),
     t(c.year, str(year)), v(3mm),
     align(center, line(length: 12mm, stroke: c.rule)), v(3.5mm),
-    t(c.span, "styczeń – grudzień"),
+    t(c.span, span),
   ))
 }

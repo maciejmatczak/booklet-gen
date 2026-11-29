@@ -20,9 +20,10 @@ Other options are Typst inputs: `INPUTS="--input <name>=<value> …"`.
 |          | `5mm`                   |           | 5 mm dot grid, 2 rows a day (12 days a page). **Not implemented yet**: the build stops |
 | `paging` | `rolling`               | ✓         | Days just continue from page to page                                         |
 |          | `month`                 |           | Each month starts a new spread (a spare page fills odd months)               |
+| `month`  | `1`–`12`                |           | Only that month of `YEAR`, e.g. `YEAR=2026 INPUTS="--input month=12"` for December 2026 (default: the whole year) |
 | `calibrate` | `true`               |           | Instead of the calendar: a calibration sheet for the day-off fill ([calibration.typ](calibration.typ)); print with `order=reading` |
 
-Pages: `3.55mm` 44 rolling / 52 by month.
+Pages: `3.55mm` 44 rolling / 52 by month; one month alone 8.
 
 ```bash
 task data YEAR=2027      # holidays + family dates for the year (once per year, or after a new export)
