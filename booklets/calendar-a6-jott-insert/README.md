@@ -17,6 +17,7 @@ Pass them as Typst inputs: `INPUTS="--input <name>=<value> …"`.
 |          | `5mm`                   |           | 5 mm dot grid, 2 rows a day (12 days a page). **Not implemented yet**: the build stops |
 | `paging` | `rolling`               | ✓         | Days just continue from page to page                                         |
 |          | `month`                 |           | Each month starts a new spread (a spare page fills odd months)               |
+| `calibrate` | `true`               |           | Instead of the calendar: a calibration sheet for the day-off fill ([calibration.typ](calibration.typ)); print with `order=reading` |
 
 Pages: `3.55mm` 44 rolling / 52 by month.
 
@@ -24,6 +25,7 @@ Pages: `3.55mm` 44 rolling / 52 by month.
 task preview -- calendar-a6-jott-insert
 task preview INPUTS="--input paging=month" -- calendar-a6-jott-insert
 task print -- calendar-a6-jott-insert
+task print INPUTS="--input calibrate=true --input order=reading" -- calendar-a6-jott-insert
 ```
 
 **Look:** every style choice (fonts, sizes, weights, lines, fills, grey levels) is one `theme` in

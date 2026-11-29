@@ -16,8 +16,10 @@
 #let pagings = ("rolling", "month")
 
 // Icons for printed important dates: line drawings, black only, sized to the handwriting.
-#let _icon(paths) = bytes("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' "
-  + "stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'>" + paths + "</svg>")
+// Each icon is a function of its paint, so it can follow the text colour of its role.
+#let _icon(paths) = paint => bytes("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='"
+  + paint.to-hex() + "' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'>"
+  + paths.replace("fill='black'", "fill='" + paint.to-hex() + "'") + "</svg>")
 #let icons = (
   // cake with a candle
   birthday: _icon("<path d='M3 21h18'/><path d='M5 21v-8h14v8'/><path d='M5 16.5c1.2 1.2 2.3 1.2 3.5 0s2.3-1.2 3.5 0 2.3 1.2 3.5 0 2.3-1.2 3.5 0'/>"
@@ -28,9 +30,9 @@
 )
 // An icon standing on the baseline, cap-height tall at the given text size. Its box has no height,
 // so it doesn't raise the line (text placed with on-baseline keeps its baseline where it was put).
-#let icon(name, size) = {
+#let icon(name, size, paint: black) = {
   let h = 0.72 * size
-  box(width: h, height: 0pt, place(bottom + left, image(icons.at(name), format: "svg", height: h)))
+  box(width: h, height: 0pt, place(bottom + left, image((icons.at(name))(paint), format: "svg", height: h)))
 }
 
 // Polish names.
@@ -116,8 +118,12 @@
 
 // ==== one day ====
 
+// Where the day facts come from: the real calendar data (lib/data.typ). A calibration sheet passes
+// its own, to show every case on one page.
+#let real-data = (info: day-info, family: day-family)
+
 // Day off: weekend or public holiday.
-#let is-off(d) = d.weekday() >= 6 or day-info(d).holidays.len() > 0
+#let is-off(d, data: real-data) = d.weekday() >= 6 or (data.info)(d).holidays.len() > 0
 
 // Secondary notes of a day, right-aligned on grid rows, as (row, content, font) triples.
 //   top, from the first row down:     calendar markings on one line (week number on Mondays,
@@ -125,13 +131,13 @@
 //   bottom, from the last row up:     birthdays and name days (icon + name), at most 2 rows
 // When a side runs out of rows, its last row takes the rest, joined.
 // Only for grids where a day has enough rows (3.55 mm: 4); 5 mm is not implemented yet.
-#let day-notes(d, preset, theme) = {
+#let day-notes(d, preset, theme, data: real-data) = {
   if preset.at("notes", default: none) != "rows" {
     panic("day notes: not implemented for this grid (" + repr(preset.step) + "); use grid=3.55mm")
   }
   let n = preset.rows-per-day
-  let info = day-info(d)
-  let family = day-family(d)
+  let info = (data.info)(d)
+  let family = (data.family)(d)
   // sized from the grid (lib/style.typ → grid-size), so every font looks the same size
   let note(role, body) = in-role(role, body, size: grid-size(preset.step, role.font))
   let sep(role) = note(role, theme.separator)
@@ -142,7 +148,7 @@
   if markings.len() > 0 { top.push(note(theme.marking, markings.join(theme.separator))) }
   for h in info.holidays + info.observances { top.push(note(theme.holiday, h)) }
   let hs = grid-size(preset.step, theme.person.font)
-  let person(kind, name) = note(theme.person, [#icon(kind, hs)#h(0.25em)#name])
+  let person(kind, name) = note(theme.person, [#icon(kind, hs, paint: theme.person.at("fill", default: black))#h(0.25em)#name])
   let people = family.birthdays.map(p => person("birthday", p)) + family.namedays.map(p => person("nameday", p))
   // fit a list into k rows: the last row takes the rest
   let fit(xs, k, s) = if xs.len() <= k { xs } else { xs.slice(0, k - 1) + (xs.slice(k - 1).join(s),) }
@@ -153,11 +159,11 @@
 }
 
 // g: page geometry from day-list-page (x(i), width, n-steps); y0: top of the day; notes: from day-notes.
-#let day-row(d, preset, theme, g, y0, notes, first-on-page: false) = {
+#let day-row(d, preset, theme, g, y0, notes, first-on-page: false, data: real-data) = {
   let s = preset.step
   let pitch = preset.rows-per-line * s
   let wd = d.weekday() // 1 = Monday
-  let off = is-off(d)
+  let off = is-off(d, data: data)
   let x-tab = (g.x)(0)
   let tab-w = preset.tab-steps * s
   let x-end = (g.x)(g.n-steps)
@@ -190,7 +196,7 @@
 
 // ==== one page ====
 
-#let day-list-page(days, preset, theme) = context {
+#let day-list-page(days, preset, theme, data: real-data) = context {
   let s = preset.step
   let box = current-work-box()
   let right-page = is-right()
@@ -202,8 +208,8 @@
   let y-list = preset.header-rows * s
   let rpd = preset.rows-per-day
   let n-day-rows = days.len() * rpd
-  let offs = days.map(is-off)
-  let notes = days.map(d => day-notes(d, preset, theme))
+  let offs = days.map(d => is-off(d, data: data))
+  let notes = days.map(d => day-notes(d, preset, theme, data: data))
 
   // no dot under a rule, or in the date column of a box or a day off
   let skip(k, j) = {
@@ -225,7 +231,7 @@
       else { put(x(0), y-list - 1.6mm, title) }
       put(x(0), y-list, line(length: x(n-steps) - x(0), stroke: theme.rules.top))
       for (k, d) in days.enumerate() {
-        day-row(d, preset, theme, g, y-list + k * rpd * s, notes.at(k), first-on-page: k == 0)
+        day-row(d, preset, theme, g, y-list + k * rpd * s, notes.at(k), first-on-page: k == 0, data: data)
       }
     }
   })

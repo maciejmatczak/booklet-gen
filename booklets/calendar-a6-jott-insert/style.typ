@@ -49,9 +49,10 @@
   weekday: (font: fonts.small, size: sizes.tiny),
   day-off: (weight: "bold"),                    // added to both on weekends and holidays
   // notes on the right, sized from the grid
-  marking: (font: fonts.small, weight: "bold", tracking: 0.3pt), // calendar markings: "T44 · LISTOPAD"
-  holiday: (font: fonts.small, style: "italic"),                  // holidays and observances
-  person: (font: fonts.hand),                                      // birthdays, name days (+ icon)
+  // notes print at 85 % ink (calibration, 2026-11-29): a touch quieter than the dates
+  marking: (font: fonts.small, weight: "bold", tracking: 0.3pt, fill: ink(85%)), // calendar markings: "T44 · LISTOPAD"
+  holiday: (font: fonts.small, style: "italic", fill: ink(85%)),  // holidays and observances
+  person: (font: fonts.hand, fill: ink(85%)),                      // birthdays, name days (+ icon, same ink)
   separator: "  ·  ",
   // lines: rule levels from lib/style.typ (specimen E)
   rules: (
@@ -62,7 +63,7 @@
   ),
   date-box: rule("quiet"), // same as the day rule: no bump where they meet
   // fills
-  day-off-fill: luma(88%),                       // date column on weekends and holidays
+  day-off-fill: ink(4%),                          // date column on weekends and holidays (calibration, 2026-11-29)
   grid-dot: (size: dot-sizes.s, paint: black),     // 0.3 mm, black (specimen B2/B18)
   // title page
   cover: (

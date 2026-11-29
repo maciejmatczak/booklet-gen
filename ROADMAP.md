@@ -105,7 +105,7 @@ Output, one entry per day in the range (committed, so builds don't need Python):
 | 6.2 | Print, trim, punch, fold, test-fit in the Jottbook; adjust width / margins | ⏭️ |
 | 6.3 | First booklet on it: `calendar-a6-jott-insert`, the day list with the same options (`grid` 5mm / 3.55mm, `paging` rolling / month); title at 12 pt to fit 77 mm, the build fails if a title doesn't fit | ✅ |
 | 6.4 | Finish `calendar-a6-jott-insert` (`grid=3.55mm`): test print, cut, trim, punch, fold, put it in the Jottbook | |
-| 6.5 | Review its style on paper, fills first: the grey day-off column (`day-off-fill`; grey printed checkered in 2.8, so maybe a stipple, a rule or bold only), then dots, rules, date box, notes and names; set the choices in the booklet `theme` | |
+| 6.5 | Style on paper, calibration sheet (`calibrate=true`, made-up days with every annotation case): day-off fill 4 % (from 12 %; ladders 3–12 %, then 1–4 %); notes (markings, holidays, people + icons) 85 % ink; rules and dots from the specimen (2.11) | ✅ |
 | 6.6 | Final print and bind | |
 
 ## Phase 7 — Recurring chores (running-list-a6-jott-insert)
