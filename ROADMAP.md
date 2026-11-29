@@ -1,6 +1,9 @@
 # Roadmap
 
-Small, agreed steps. Status: ✅ done · ⏭️ current · (blank) planned.
+Small, agreed steps. Status: ✅ done · ⏭️ current · ⏸️ on hold · (blank) planned.
+
+Two parts: **Booklets** (one section per booklet: what it is, its format, its steps) and **Foundation**
+(what every booklet stands on: tools, physical formats, the style library, data, printing).
 
 ## Principles
 
@@ -20,59 +23,106 @@ Small, agreed steps. Status: ✅ done · ⏭️ current · (blank) planned.
 - Data: `data/public/` committed, `data/private/` gitignored.
 - **One fixed format per booklet.** Size drives design decisions, so a booklet is not generated into several sizes.
   Small format changes (margins, dead zone, height) are absorbed by deriving values from the format; a new size is
-  a new booklet that reuses (promoted) components and gets its own presets and print review. Booklets are named
-  `<content>-<format>`, e.g. `calendar-a6-home`; formats are named by purpose and how they're made. The year is a setting, not part of the name.
+  a new booklet that reuses (promoted) components and gets its own theme and print review. Booklets are named
+  `<content>-<format>`, e.g. `calendar-a6-jott-insert`; formats are named by purpose and how they're made. The year is a setting, not part of the name.
+- Components live in their booklet first and move to `lib/components/` when a second booklet needs them (README → Components).
 
-## Phase 0 — Foundation
+---
+
+# Booklets
+
+| Booklet | What | Format | Status |
+|---------|------|--------|--------|
+| [running-list-a6-jott-insert](#running-list-a6-jott-insert) | Recurring chores, Alastair method: weekly + monthly tracker for 2027 | `a6-jott-insert` | ✅ printed, in the Jottbook |
+| [calendar-a6-jott-insert](#calendar-a6-jott-insert) | Calendar 2027 as a day list to write in, next to a weekly planner | `a6-jott-insert` | ⏭️ test print |
+| [calendar-a6-home](#calendar-a6-home) | The same calendar on home A6 (where it was first built) | `a6-home` | ⏸️ on hold |
+| [Weekly planner](#weekly-planner) | Undated weekly planner | — | idea |
+
+## running-list-a6-jott-insert
+
+A tracker for recurring chores: write a chore with its interval, dot where it's next due, cross it when done.
+Weekly (half a year per spread) and monthly (the year on one spread).
+Design and decisions: [booklets/running-list-a6-jott-insert/README.md](booklets/running-list-a6-jott-insert/README.md).
 
 | #   | Step                                                          | Status |
 |-----|---------------------------------------------------------------|--------|
-| 0.1 | Folder layout, `.gitignore`, `README.md`                      | ✅ |
-| 0.2 | Tooling: mise + `mise.toml` (typst, tinymist, task, uv)       | ✅ |
-| 0.3 | Preview loop: `Taskfile.yml` + throwaway `booklets/hello/`    | ✅ |
-| 0.4 | First commit, pushed to GitHub                                | ✅ |
+| R1 | Design (studio mockups): Alastair-style tracker, weekly (half a year per spread) + monthly (year per spread); styles classic / classic-lines / modern by role | ✅ |
+| R2 | Booklet + calibration sheet (`calibrate=true`); print order `order=reading` for uncut test sheets; variants to their own files (`task print:variants`); print marks: fold and trim ticks at both ends of each half, no horizontal trim ticks | ✅ |
+| R3 | Modern chosen on paper: name field 4 % fill, no contour; axis 20 % 0.2 pt to the spine edge; dot 0.24 mm black; month line 20 % 0.2 pt | ✅ |
+| R4 | Print test again; validate the vertical offset (one page came out shorter): imposition measured exact (all halves 6.7 / 6.8 mm, cut at 148.5); printer recalibrated, booklet prints correctly. Modern is the default style | ✅ |
+| R5 | Final print (modern, 2027), cut, folded, in the Jottbook | ✅ |
 
-## Phase 1 — Learn the physical format
+## calendar-a6-jott-insert
+
+Calendar 2027, calendar only (the planning is weekly, in another booklet): a day list on the 3.55 mm grid, a date
+box and four rows a day, weekends and holidays marked, week numbers, holidays and observances, family birthdays
+and name days printed in handwriting. Options: [booklets/calendar-a6-jott-insert/README.md](booklets/calendar-a6-jott-insert/README.md).
+
+| #   | Step                                                          | Status |
+|-----|---------------------------------------------------------------|--------|
+| C1 | Design (mockups): calendar-only month spreads compared (week grid, weeks as columns, day lists, future log) → day list, 5 mm (2 rows a day) or 3.55 mm (4 rows a day) | ✅ |
+| C2 | First build, on home A6 (`calendar-a6-home`): day list on the library grid, `grid` / `paging` inputs (rolling or by month); holidays + observances from `day-info`, birthdays + name days from `day-family` in Caveat | ✅ |
+| C3 | On the Jottbook insert: `calendar-a6-jott-insert`; the day list promoted to `lib/components/day-list.typ`; title 12 pt to fit 77 mm (the build fails if a title doesn't fit); date box 2 × 1, notes on the right on grid rows (week · month on one line, holidays from the top, people from the bottom), text sized from the grid; one `theme` by role in `style.typ`; 3.55 mm only (5 mm: notes not implemented) | ✅ |
+| C4 | Style on paper, calibration sheet (`calibrate=true`, made-up days with every annotation case): day-off fill 4 % (from 12 %; ladders 3–12 %, then 1–4 %); notes (markings, holidays, people + icons) 85 % ink; rules and dots from the specimen (F3.11) | ✅ |
+| C5 | Test print the whole booklet: cut, trim, punch, fold, put it in the Jottbook; review on real days (label crowding, text on the grid, page titles) | ⏭️ |
+| C6 | Final print and bind | |
+
+Later: notes on the 5 mm grid; the year as an input once 2028 data exists.
+
+## calendar-a6-home
+
+The calendar's first build (C2), on home A6 (105 × 148.5, no trimming). It shares the day list with
+`calendar-a6-jott-insert` but keeps its own theme, which doesn't have the C4 choices (fill, note ink) yet.
+On hold while the Jottbook calendar is finished.
+
+## Weekly planner
+
+Undated. Left page: habits, the week's plan, a dot area. Right page: not decided yet, only dots for now.
+
+---
+
+# Foundation
+
+## F1 — Tooling
+
+| #   | Step                                                          | Status |
+|-----|---------------------------------------------------------------|--------|
+| F1.1 | Folder layout, `.gitignore`, `README.md`                      | ✅ |
+| F1.2 | Tooling: mise + `mise.toml` (typst, tinymist, task, uv)       | ✅ |
+| F1.3 | Preview loop: `Taskfile.yml` + throwaway `booklets/hello/`    | ✅ |
+| F1.4 | First commit, pushed to GitHub                                | ✅ |
+| F1.5 | `task setup` (`setup:tools`, `setup:python`, `setup:fonts`): pinned Geist, Geist Mono, Literata downloaded into gitignored `fonts/` | ✅ |
+
+## F2 — Physical formats
 
 | #   | Step                                                                                   | Status |
 |-----|----------------------------------------------------------------------------------------|--------|
-| 1.1 | Discussion: home print mechanics — A4 duplex, fold, A5 vs A6, page order, multiple of 4 | ✅ |
-| 1.2 | Discussion: page model → true A6 with physical margins (option C), see `docs/printing.md` | ✅ |
-| 1.3 | `lib/formats.typ` (`a6-home`) + docs diagrams + `booklets/format-test`                  | ✅ |
-| 1.4 | Print `format-test`: dead zone ≈ 4 mm sides, ≈ 2.5 mm bottom (inside our 5 / 6.75 mm margins, no change); found 3 mm vertical duplex offset → 5.3 | ✅ |
+| F2.1 | Discussion: home print mechanics — A4 duplex, fold, A5 vs A6, page order, multiple of 4 | ✅ |
+| F2.2 | Discussion: page model → true A6 with physical margins (option C), see `docs/printing.md` | ✅ |
+| F2.3 | `lib/formats.typ` (`a6-home`) + docs diagrams + `booklets/format-test`                  | ✅ |
+| F2.4 | Print `format-test`: dead zone ≈ 4 mm sides, ≈ 2.5 mm bottom (inside our 5 / 6.75 mm margins, no change); found 3 mm vertical duplex offset → F5.3 | ✅ |
+| F2.5 | Format `a6-jott-insert` (85 × 148.5, 5 mm punched corners, outer margin 3 mm) + specimen `format-test-a6-jott-insert` (trim rulers, punch outline, fit checklist) | ✅ |
+| F2.6 | Print, trim, punch, fold, test-fit in the Jottbook: fits, proven by the running list (R5), no width / margin changes | ✅ |
 
-## Phase 2 — The library
-
-| #   | Step                                                          | Status |
-|-----|---------------------------------------------------------------|--------|
-| 2.1 | `lib/template.typ`: format → page + mirrored margins, pad to multiple of 4, `is-right()` / `current-work-box()` | ✅ |
-| 2.2 | `task setup` (`setup:tools`, `setup:python`, `setup:fonts`): pinned Geist, Geist Mono, Literata downloaded into gitignored `fonts/` | ✅ |
-| 2.3 | `lib/style.typ` (black-only library): font roles (Literata / Literata 7pt), named sizes, line weights + dashes (`pen`), grid steps (5, 3.55), dot sizes, `dots`/`lines`/`squares` utilities | ✅ |
-| 2.4 | `lib/lib.typ`: single entry point                                                      | ✅ |
-| 2.5 | `format-test` → 12-page print specimen: grid kinds/steps, dot sizes, lines/dashes/grey, tables, fonts, text on grid rows, spread across the fold | ✅ |
-| 2.6 | After printing the specimen: per-grid base text sizes (+ role sizes derived from them), grey yes/no | grey: no (2.8); rest → 2.10 |
-| 2.7 | Specimen split: physical checks stay in `format-test-a6-jott-insert` (checklist + page order, spine, fold), `format-test-a6-home` dropped; style choices move to `style-specimen-a4`, one A4 sheet per decision (A write-on grid, B dots, C lines, D squares, E line weights, F faint tables, G fonts, H text on grid rows), every sample with a tick box, code and values; `greys` + `ink()` in `lib/style.typ`, `pen(…, grey:)` | ✅ |
-| 2.8 | First print of `style-specimen-a4`: grid dots 0.3 mm black (B2/B18, set in both calendar themes); grey looks checkered at every level → lightness from weight and size (provisional: printed from a browser, see 2.9; retest B, C, D, F from SumatraPDF); small text in Literata (`fonts.small`), not Literata 7pt; hairline vs thin hardly differ, F showed 2 levels not 3 → sheet E redone as a weight ladder in printer dots (neighbours, three-level scales) | ✅ |
-| 2.9 | Sheet E, first print: 1–4 dots (≤ 0.5 pt) looked the same. Cause: the print path, a browser rasterising the PDF. Printing from SumatraPDF fixes it (`docs/printing.md` → How to print) | ✅ |
-| 2.10 | Finish style calibration: one sheet at a time, until every choice is on paper and in code. A grid kind + step · C/D line and square grid style · E three-level weight scale → `weights` · F table hierarchy (reprint with new weights) · G sizes and styles · H x-height share → `grid-x-share`. Print from SumatraPDF (2.9). Results: 2.11 | ✅ |
-| 2.11 | Calibration from SumatraPDF (2026-11-29): B2/B18 confirmed (0.3 mm black dots) · grid lines C3/C15, D3/D15 → `grid-line` = hairline 0.25 pt at 50 % (grey pattern is the lesser evil; 35 % prints uneven) · rule levels E1 · E2 · E4 → `rule-weights` quiet 0.12 / regular 0.24 / strong 0.48 pt, used by both calendars · rules at 50 % grey (F6, `rule-grey`) · grid text x-height share per step: 5 mm 0.24, 3.55 mm 0.32 (H1/H4, H9/H12, `grid-x-shares`) · grid text baseline ⅔ of the descender above the row (H3/H11, `grid-baseline-share`) · fonts (G) settled as they are: Literata text and small, Caveat hand, named sizes unchanged | ✅ |
-
-## Phase 3 — First real booklet
-
-The real booklet stress-tests Typst with the actual design ideas. Components are built when it needs them,
-locally first (see README → Components).
+## F3 — Style library
 
 | #   | Step                                                          | Status |
 |-----|---------------------------------------------------------------|--------|
-| 3.1 | Choose the first booklet and sketch its spreads: `calendar-a6-home` (2027), a calendar-only day list for a weekly planner (mockups compared: week grid, weeks as columns, day lists, future log) | ✅ |
-| 3.2 | `booklets/calendar-a6-home/`: day list on the library grid, input `grid` = `5mm` (2 rows a day) / `3.55mm` (4 rows a day), paging `rolling` / `month`, chosen with `INPUTS="--input grid=… --input paging=…"`; holidays + observances from `day-info`, birthdays + name days from `day-family` printed in Caveat (handwriting) | ✅ |
-| 3.3 | Print, fold, review, iterate (both presets; stipple density, label crowding, text on the grid; the weekend / holiday date-column fill, a calendar choice, not global style) | ⏭️ |
-| 3.4 | Promote a component to `lib/components/` only when a second booklet needs it: `day-list.typ`, for `calendar-a6-jott-insert` (6.3) | ✅ |
+| F3.1 | `lib/template.typ`: format → page + mirrored margins, pad to multiple of 4, `is-right()` / `current-work-box()` | ✅ |
+| F3.2 | `lib/style.typ` (black-only library): font roles (Literata / Literata 7pt), named sizes, line weights + dashes (`pen`), grid steps (5, 3.55), dot sizes, `dots`/`lines`/`squares` utilities | ✅ |
+| F3.3 | `lib/lib.typ`: single entry point                                                      | ✅ |
+| F3.4 | `format-test` → 12-page print specimen: grid kinds/steps, dot sizes, lines/dashes/grey, tables, fonts, text on grid rows, spread across the fold | ✅ |
+| F3.5 | After printing the specimen: per-grid base text sizes (+ role sizes derived from them), grey yes/no | grey: no (F3.7); rest → F3.9 |
+| F3.6 | Specimen split: physical checks stay in `format-test-a6-jott-insert` (checklist + page order, spine, fold), `format-test-a6-home` dropped; style choices move to `style-specimen-a4`, one A4 sheet per decision (A write-on grid, B dots, C lines, D squares, E line weights, F faint tables, G fonts, H text on grid rows), every sample with a tick box, code and values; `greys` + `ink()` in `lib/style.typ`, `pen(…, grey:)` | ✅ |
+| F3.7 | First print of `style-specimen-a4`: grid dots 0.3 mm black (B2/B18, set in both calendar themes); grey looks checkered at every level → lightness from weight and size (provisional: printed from a browser, see F3.8; retest B, C, D, F from SumatraPDF); small text in Literata (`fonts.small`), not Literata 7pt; hairline vs thin hardly differ, F showed 2 levels not 3 → sheet E redone as a weight ladder in printer dots (neighbours, three-level scales) | ✅ |
+| F3.8 | Sheet E, first print: 1–4 dots (≤ 0.5 pt) looked the same. Cause: the print path, a browser rasterising the PDF. Printing from SumatraPDF fixes it (`docs/printing.md` → How to print) | ✅ |
+| F3.9 | Finish style calibration: one sheet at a time, until every choice is on paper and in code. A grid kind + step · C/D line and square grid style · E three-level weight scale → `weights` · F table hierarchy (reprint with new weights) · G sizes and styles · H x-height share → `grid-x-share`. Print from SumatraPDF (F3.8). Results: F3.10 | ✅ |
+| F3.10 | Calibration from SumatraPDF (2026-11-29): B2/B18 confirmed (0.3 mm black dots) · grid lines C3/C15, D3/D15 → `grid-line` = hairline 0.25 pt at 50 % (grey pattern is the lesser evil; 35 % prints uneven) · rule levels E1 · E2 · E4 → `rule-weights` quiet 0.12 / regular 0.24 / strong 0.48 pt, used by both calendars · rules at 50 % grey (F6, `rule-grey`) · grid text x-height share per step: 5 mm 0.24, 3.55 mm 0.32 (H1/H4, H9/H12, `grid-x-shares`) · grid text baseline ⅔ of the descender above the row (H3/H11, `grid-baseline-share`) · fonts (G) settled as they are: Literata text and small, Caveat hand, named sizes unchanged | ✅ |
 
-## Phase 4 — Data: Polish calendar days
+## F4 — Data: Polish calendar days
 
 Python only for knowledge Typst doesn't have; days, weeks, months and grids are computed in Typst (`datetime`).
-Range: 2026-12-01 → 2028-01-31 (the 2027 booklet plus one month either side). All names in Polish.
+Range: 2026-12-01 → 2028-01-31 (the 2027 booklets plus one month either side). All names in Polish.
 
 Output, one entry per day in the range (committed, so builds don't need Python):
 
@@ -82,46 +132,24 @@ Output, one entry per day in the range (committed, so builds don't need Python):
 
 | #   | Step                                                          | Status |
 |-----|---------------------------------------------------------------|--------|
-| 4.1 | Python skeleton: root `pyproject.toml` (not a package, `package = false`), `.python-version`, `uv.lock`; dependency `holidays`. `task setup:python` picks it up | ✅ |
-| 4.2 | `tools/calendar_pl.py --from 2026-12-01 --to 2028-01-31` → `data/public/calendar-pl-2027.json`. **holidays**: days off from the `holidays` library (`PL`, Polish names). **observances**: our own rule list — fixed (Dzień Babci, Dzień Dziadka, Walentynki, Dzień Kobiet, Prima Aprilis, Dzień Matki, Dzień Dziecka, Dzień Ojca, Halloween, Andrzejki, Mikołajki), Easter-relative (Tłusty Czwartek, Ostatki, Popielec, Niedziela Palmowa, Wielki Czwartek, Wielki Piątek, Wielka Sobota), clock changes (last Sunday of March / October) | ✅ |
-| 4.3 | `task data`: runs the generator, skipped when up to date (Taskfile `sources` / `generates`) | ✅ |
-| 4.4 | `lib/data.typ`: `calendar-pl`, `day-key(d)`, `day-info(d)`; used by the booklet in Phase 3 | ✅ |
-| 4.5 | Private family calendar: Google Calendar export (manual, safest) saved as `data/private/family_calendar.ics` → `tools/calendar_private.py` → `family_calendar.json` (gitignored), birthdays + name days only; `task data:private`, empty days without the `.ics`; `day-family(d)` in `lib/data.typ` | ✅ |
+| F4.1 | Python skeleton: root `pyproject.toml` (not a package, `package = false`), `.python-version`, `uv.lock`; dependency `holidays`. `task setup:python` picks it up | ✅ |
+| F4.2 | `tools/calendar_pl.py --from 2026-12-01 --to 2028-01-31` → `data/public/calendar-pl-2027.json`. **holidays**: days off from the `holidays` library (`PL`, Polish names). **observances**: our own rule list — fixed (Dzień Babci, Dzień Dziadka, Walentynki, Dzień Kobiet, Prima Aprilis, Dzień Matki, Dzień Dziecka, Dzień Ojca, Halloween, Andrzejki, Mikołajki), Easter-relative (Tłusty Czwartek, Ostatki, Popielec, Niedziela Palmowa, Wielki Czwartek, Wielki Piątek, Wielka Sobota), clock changes (last Sunday of March / October) | ✅ |
+| F4.3 | `task data`: runs the generator, skipped when up to date (Taskfile `sources` / `generates`) | ✅ |
+| F4.4 | `lib/data.typ`: `calendar-pl`, `day-key(d)`, `day-info(d)`; used by the calendars | ✅ |
+| F4.5 | Private family calendar: Google Calendar export (manual, safest) saved as `data/private/family_calendar.ics` → `tools/calendar_private.py` → `family_calendar.json` (gitignored), birthdays + name days only; `task data:private`, empty days without the `.ics`; `day-family(d)` in `lib/data.typ` | ✅ |
 
-## Phase 5 — Imposition
+General name days (imieniny): skipped. There's no open dataset, and full lists are too long for an A6 day cell.
+Family name days come from F4.5.
 
-| #   | Step                                                          | Status |
-|-----|---------------------------------------------------------------|--------|
-| 5.1 | Typst-level imposition (`lib/impose.typ`), cut and stack, 4 pages per A4 side (chosen over pdfjam: no TeX, geometry from the format) | ✅ (done early, needed for 1.4) |
-| 5.2 | `task print -- <booklet>` → `build/<booklet>-print.pdf`, page count read from the template | ✅ |
-| 5.3 | Duplex offset (back printed 3 mm higher): measured with `task calibration`, **fixed in the printer** (maintenance 45, Y Adjust DX = −30); `back-shift` back to 0 mm. Remaining skew ≈ ±0.5 mm, mechanical, accepted | ✅ |
-| 5.4 | Imposition described by data: formats are static values naming their layout (`cut-stack-a4`: A4, 2 × 2, cut-stack, pages against the fold); pages narrower than their cell get crop ticks in the waste; `task print` imposes with the booklet's own format (published as `<booklet-format>`). `a6-home` output unchanged (pixel-compared) | ✅ |
-
-## Phase 6 — Jottbook insert
+## F5 — Printing and imposition
 
 | #   | Step                                                          | Status |
 |-----|---------------------------------------------------------------|--------|
-| 6.1 | Format `a6-jott-insert` (85 × 148.5, 5 mm punched corners, outer margin 3 mm) + specimen `format-test-a6-jott-insert` (trim rulers, punch outline, fit checklist) | ✅ |
-| 6.2 | Print, trim, punch, fold, test-fit in the Jottbook; adjust width / margins | ⏭️ |
-| 6.3 | First booklet on it: `calendar-a6-jott-insert`, the day list with the same options (`grid` 5mm / 3.55mm, `paging` rolling / month); title at 12 pt to fit 77 mm, the build fails if a title doesn't fit | ✅ |
-| 6.4 | Finish `calendar-a6-jott-insert` (`grid=3.55mm`): test print, cut, trim, punch, fold, put it in the Jottbook | |
-| 6.5 | Style on paper, calibration sheet (`calibrate=true`, made-up days with every annotation case): day-off fill 4 % (from 12 %; ladders 3–12 %, then 1–4 %); notes (markings, holidays, people + icons) 85 % ink; rules and dots from the specimen (2.11) | ✅ |
-| 6.6 | Final print and bind | |
-
-## Phase 7 — Recurring chores (running-list-a6-jott-insert)
-
-Design and decisions: [booklets/running-list-a6-jott-insert/README.md](booklets/running-list-a6-jott-insert/README.md).
-
-| #   | Step                                                          | Status |
-|-----|---------------------------------------------------------------|--------|
-| 7.1 | Design (studio mockups): Alastair-style tracker, weekly (half a year per spread) + monthly (year per spread); styles classic / classic-lines / modern by role | ✅ |
-| 7.2 | Booklet + calibration sheet (`calibrate=true`); print order `order=reading` for uncut test sheets; variants to their own files (`task print:variants`); print marks: fold and trim ticks at both ends of each half, no horizontal trim ticks | ✅ |
-| 7.3 | Modern chosen on paper: name field 4 % fill, no contour; axis 20 % 0.2 pt to the spine edge; dot 0.24 mm black; month line 20 % 0.2 pt | ✅ |
-| 7.4 | Print test again; validate the vertical offset (one page came out shorter): imposition measured exact (all halves 6.7 / 6.8 mm, cut at 148.5); printer recalibrated, booklet prints correctly. Modern is the default style | ✅ |
-| 7.5 | Final print (modern, 2027), cut, folded, in the Jottbook | ✅ |
+| F5.1 | Typst-level imposition (`lib/impose.typ`), cut and stack, 4 pages per A4 side (chosen over pdfjam: no TeX, geometry from the format) | ✅ (done early, needed for F2.4) |
+| F5.2 | `task print -- <booklet>` → `build/<booklet>-print.pdf`, page count read from the template | ✅ |
+| F5.3 | Duplex offset (back printed 3 mm higher): measured with `task calibration`, **fixed in the printer** (maintenance 45, Y Adjust DX = −30); `back-shift` back to 0 mm. Remaining skew ≈ ±0.5 mm, mechanical, accepted | ✅ |
+| F5.4 | Imposition described by data: formats are static values naming their layout (`cut-stack-a4`: A4, 2 × 2, cut-stack, pages against the fold); pages narrower than their cell get crop ticks in the waste; `task print` imposes with the booklet's own format (published as `<booklet-format>`). `a6-home` output unchanged (pixel-compared) | ✅ |
 
 ## Later / open
 
-- Weekly planner booklet, undated. Left page: habits, the week's plan, a dot area. Right page: not decided yet, only dots for now.
-- General name days (imieniny): skipped. There's no open dataset, and full lists are too long for an A6 day cell. Family name days come from 4.5.
 - CI that builds every booklet.

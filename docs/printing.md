@@ -28,7 +28,7 @@ and binding limits become **physical margins** declared by the format (`lib/form
 
 The diagram is generated from `lib/formats.typ` by `task docs`, so it always shows the current numbers.
 The dead zone was measured on paper with a ruler specimen (`booklets/format-test-a6-home`, removed after printing;
-see ROADMAP 1.4 and git history). `booklets/format-test-a6-jott-insert` shows the page model of the insert.
+see ROADMAP F2.4 and git history). `booklets/format-test-a6-jott-insert` shows the page model of the insert.
 
 ### Minimum requirement
 
