@@ -151,7 +151,7 @@
 // Must start on a left page. cw: column width (grid steps); heads: name-field labels.
 #let tracker-spread(cols, cw, preset, st, heads) = {
   // spine: the inside margin, which the axes cross to reach the fold
-  let geo() = _geometry(preset, cols, cw, current-work-box()) + (spine: current-format.get().physical.inside)
+  let geo() = _geometry(preset, cols, cw, current-work-box()) + (spine: booklet-format().physical.inside)
   context {
     let g = geo()
     _names(g, preset, st, heads)

@@ -8,7 +8,6 @@
 // After printing (cut-stack): cut every sheet across the middle, put the pile of top halves
 // on the pile of bottom halves, trim at the trim ticks (if any), fold each half, nest in order.
 // Background: docs/printing.md
-#import "formats.typ": a6-home
 #import "printers.typ": default-printer
 
 // Sheet sides in print order. Each side: (top: (left, right), bottom: (left, right) or none).
@@ -37,14 +36,31 @@
   let spreads = range(2, n, step: 2).map(p => (p, p + 1)) + ((n, 1),)
   range(0, spreads.len(), step: 2).map(i => (top: spreads.at(i), bottom: spreads.at(i + 1)))
 }
-#let orders = (cut-stack: cut-stack-order, reading: reading-order)
+// Tip-in leaves: 4 leaves per A4 sheet, a leaf = (front: odd page, back: even page). On a sheet side the
+// left column shows fronts and the right column backs; duplex (long edge) puts each back behind its front.
+// Sheet: leaves a b (top), c d (bottom) → front side (a.front, b.back | c.front, d.back),
+// back side (b.front, a.back | d.front, c.back). n: page count, even.
+#let tip-in-order(n) = {
+  assert(calc.rem(n, 2) == 0, message: "page count must be even, got " + str(n))
+  let leaves = int(n / 2)
+  let front(k) = if k <= leaves { 2 * k - 1 } else { none }
+  let back(k) = if k <= leaves { 2 * k } else { none }
+  let sides = ()
+  for s in range(calc.ceil(leaves / 4)) {
+    let (a, b, c, d) = range(4 * s + 1, 4 * s + 5)
+    sides.push((top: (front(a), back(b)), bottom: (front(c), back(d))))
+    sides.push((top: (front(b), back(a)), bottom: (front(d), back(c))))
+  }
+  sides
+}
+#let orders = (cut-stack: cut-stack-order, reading: reading-order, tip-in: tip-in-order)
 
 // Cell size and page offset inside the cell, from the format and its layout.
 // Left pages (column 0) sit against the fold on their right, right pages (column 1) on their left.
 #let _geometry(fmt) = {
   let lay = fmt.imposition
-  assert(lay.order == "cut-stack" and lay.grid == (cols: 2, rows: 2) and lay.align == "fold",
-    message: "impose: only the cut-stack 2 × 2 layout aligned to the fold is implemented")
+  assert(lay.order in ("cut-stack", "tip-in") and lay.grid == (cols: 2, rows: 2) and lay.align == "fold",
+    message: "impose: only 2 × 2 layouts aligned to the middle (cut-stack, tip-in) are implemented")
   let cell = (width: lay.sheet.width / lay.grid.cols, height: lay.sheet.height / lay.grid.rows)
   let (width: pw, height: ph) = fmt.page
   assert(pw <= cell.width and ph <= cell.height, message: "impose: page is larger than its cell")
@@ -53,6 +69,8 @@
 }
 
 // Small marks inside the printable area, to guide cutting, trimming and folding.
+// cut-stack: ticks at the vertical middle = fold, ticks in the waste = trim.
+// tip-in: ticks at the vertical middle = cut (the fore-edges), ticks in the waste = flap fold (the hinge).
 #let _marks(fmt) = {
   let g = _geometry(fmt)
   let (width: cw, height: ch) = g.cell
@@ -82,9 +100,10 @@
 
 // pdf: bytes of the booklet PDF; n: its page count; format: the booklet's format.
 // printer: calibration profile (printers.typ); its back-shift moves back sides vertically.
-// order: auto (the format's layout: cut-stack) or "reading" (uncut test sheets, pages in order).
-#let impose(pdf, n, format: a6-home, printer: default-printer, marks: true, order: auto) = {
-  let order-fn = if order == auto { cut-stack-order } else {
+// order: auto (the format's layout: cut-stack or tip-in) or "reading" (uncut test sheets, pages in order).
+#let impose(pdf, n, format: none, printer: default-printer, marks: true, order: auto) = {
+  assert(format != none, message: "impose: pass the booklet's format")
+  let order-fn = if order == auto { orders.at(format.imposition.order) } else {
     assert(order in orders, message: "impose: order must be one of " + orders.keys().join(", "))
     orders.at(order)
   }
@@ -100,8 +119,9 @@
     let shift = if calc.odd(i) { printer.back-shift } else { 0mm } // sides alternate front, back
     for (row, pair) in ((0, side.top), (1, side.bottom)) {
       if pair != none {
-        put(cw - pw, row * ch, pair.at(0), shift) // left page: right edge on the fold
-        put(cw, row * ch, pair.at(1), shift)      // right page: left edge on the fold
+        // left page: right edge on the middle; right page: left edge on the middle
+        if pair.at(0) != none { put(cw - pw, row * ch, pair.at(0), shift) }
+        if pair.at(1) != none { put(cw, row * ch, pair.at(1), shift) }
       }
     }
     // marks move with the side, so front and back marks land on the same spot of paper

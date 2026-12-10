@@ -14,7 +14,8 @@
   printers.at(printer-key)
 }
 
-#let format-key = sys.inputs.at("format", default: "a6-home")
+#let format-key = sys.inputs.at("format", default: none)
+#assert(format-key != none, message: "use `task print -- <booklet>` (no format given)")
 #assert(format-key in formats, message: "unknown format '" + format-key + "', known: " + formats.keys().join(", "))
 
 // order: the format's layout by default; "reading" for uncut test sheets (pages in order, related pages together)

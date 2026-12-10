@@ -31,6 +31,20 @@
   align: "fold",
 )
 
+// Tip-in leaves on A4: 2 × 2 cells (105 × 148.5), cut across the middle and down the middle,
+// four single leaves, nothing folded into a booklet. Each leaf is printed on both sides: its front
+// (odd page) in one column and its back (even page) behind it, so a sheet side shows fronts on the
+// left and backs on the right. The pages meet at the vertical middle cut (their fore-edges); the
+// rest of the cell at the sheet's outer side is the glue flap, folded at the page's inner edge.
+// Page order: impose.typ → tip-in-order().
+#let tip-in-a4 = (
+  name: "tip-in-a4",
+  sheet: a4,
+  grid: (cols: 2, rows: 2),
+  order: "tip-in",
+  align: "fold",
+)
+
 // ---- formats ----
 
 // True A6 (105 × 148.5) from A4 on the home printer: exactly one cell, no trimming.
@@ -68,10 +82,33 @@
   imposition: cut-stack-a4,
 )
 
+// Tip-in for a Leuchtturm1917 Jottbook Pocket A6: a single leaf glued onto a notebook page by a
+// flap at its inner edge, folded under the leaf; the fold is the hinge. One leaf = 2 pages (front, back).
+//   width 88:           the narrowest page, in the middle of the book, is 90 from the sewing to
+//                       the edge; the fold sits ≈ 2 mm from the gutter (measured 2026-12-10)
+//   height 148.5:       half of A4, as the insert (Jottbook page 150)
+//   flap 17:            the rest of the A4 cell (105 − 88), uncut at the sheet edge; holds the
+//                       6 mm glue tape and hides under the leaf
+//   corner 5:           the 2 fore-edge corners punched, like the notebook's
+//   outside 3:          safety from the middle cut (the fore-edge)
+//   inside 5:           the hinge
+//   top/bottom 6.75:    as a6-home (same sheet halves)
+//   → working area 80 × 135; 4 leaves (8 pages) per A4 sheet
+#let a6-jott-tip-in = (
+  name: "a6-jott-tip-in",
+  page: (width: 88mm, height: 148.5mm),
+  physical: (inside: 5mm, outside: 3mm, top: 6.75mm, bottom: 6.75mm),
+  dead-zone: 5mm,
+  spine: 5mm,
+  corner: 5mm,
+  imposition: tip-in-a4,
+)
+
 // All formats by name (for `task print`).
 #let formats = (
   "a6-home": a6-home,
   "a6-jott-insert": a6-jott-insert,
+  "a6-jott-tip-in": a6-jott-tip-in,
 )
 
 // Working area of a page, in page coordinates (origin: top-left of the page).

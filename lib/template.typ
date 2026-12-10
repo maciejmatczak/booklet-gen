@@ -2,12 +2,21 @@
 //
 // Usage (top of a booklet):
 //   #import "/lib/template.typ": booklet
-//   #show: booklet.with(format: a6-home)
-#import "formats.typ": a6-home, work-box
+//   #show: booklet.with(format: a6-home)   (format is required)
+#import "formats.typ": work-box
 #import "style.typ": fonts, sizes
 
 // Format of the current booklet, readable by components.
-#let current-format = state("booklet-format", a6-home)
+// No default: outside a booklet (or before its format is known) it's none, and asking for it fails.
+#let current-format = state("booklet-format", none)
+
+// The booklet's format; use inside `context`. One format per booklet, so the final value is the
+// format on every page, page 1 included (its background is laid out before the update takes effect).
+#let booklet-format() = {
+  let f = current-format.final()
+  assert(f != none, message: "no booklet format: use `#show: booklet.with(format: …)`")
+  f
+}
 
 // Is the current page a right-hand page? (Page 1 is the cover: right.)
 // Must be called inside `context`.
@@ -15,9 +24,10 @@
 
 // Working area of the current page, in page coordinates; use inside `context`.
 // Handy for page backgrounds that anchor to the spine (e.g. grids).
-#let current-work-box() = work-box(current-format.get(), is-right())
+#let current-work-box() = work-box(booklet-format(), is-right())
 
-#let booklet(format: a6-home, background: none, body) = {
+#let booklet(format: none, background: none, body) = {
+  assert(format != none, message: "booklet: pass the format, e.g. `#show: booklet.with(format: a6-jott-insert)`")
   // `set page` must come before any content, or Typst starts an extra page.
   set page(
     width: format.page.width,

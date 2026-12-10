@@ -42,7 +42,7 @@ components are composed, meaningful pieces built from them (week table, month ca
 ### Naming
 
 Formats (`lib/formats.typ`) are named by purpose and how they're made: `a6-home` (A6 with home equipment),
-`a6-jott-insert` (an insert for a Jottbook). Their values are static, with a comment saying where each number comes from.
+`a6-jott-insert` (an insert for a Jottbook), `a6-jott-tip-in` (a leaf glued into a Jottbook). Their values are static, with a comment saying where each number comes from.
 
 Booklets are named `<content>-<format>`, with the full format name: `calendar-a6-home`,
 `format-test-a6-jott-insert`. `style-specimen-a4` is plain A4 sheets (no format, no imposition). Each booklet has one fixed format (size drives design); another format is a new booklet

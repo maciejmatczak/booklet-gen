@@ -89,6 +89,25 @@ Because the printer's dead zone lands in the waste, the outer margin is only a s
 `booklets/format-test-a6-jott-insert` checks it: trim rulers (1 mm ticks from the trimmed edge), the punch outline,
 and a fit checklist.
 
+### Tip-in leaves: Jottbook tip-in
+
+`a6-jott-tip-in` is a single leaf glued into a Jottbook Pocket A6 page instead of a booklet: **88 × 148.5**. The
+narrowest page, in the middle of the book, is 90 mm from the sewing to the edge, and the leaf's fold sits ≈ 2 mm from
+the gutter. The leaf has a **17 mm flap** at its inner edge (the rest of its 105 mm A4 cell): folded under the leaf,
+it holds the 6 mm glue tape, and the fold is the hinge. One leaf = 2 pages (front odd, back even).
+
+Layout `tip-in-a4` (`lib/impose.typ` → `tip-in-order`): 4 leaves per A4 sheet. On each sheet side the left column
+shows fronts and the right column backs, fore-edges meeting at the vertical middle; duplex puts every back behind
+its front. The ticks: across the middle = cut; at the vertical middle = cut (the fore-edges); 17 mm from the sheet
+sides = flap fold. At the table:
+
+1. Cut across the middle, then each half down the middle: 4 leaves. The flap edge is the sheet edge (no trim).
+2. **Punch the 2 fore-edge corners** (5 mm corner punch).
+3. Score and fold the flap under the leaf, tape it, glue it in with the fold ≈ 2 mm from the gutter.
+
+`booklets/format-test-a6-jott-tip-in` checks it: trim rulers at the fore-edge, the punch outline, `HINGE` at the flap
+side, leaf and side on every page, and a fit checklist.
+
 ### Printer calibration
 
 Duplex printers don't place the back side exactly behind the front. Ours printed the back **3 mm higher** than the

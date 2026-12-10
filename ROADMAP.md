@@ -118,6 +118,8 @@ Later: the right-hand page as a different page (not decided; for now every page 
 | F2.4 | Print `format-test`: dead zone ≈ 4 mm sides, ≈ 2.5 mm bottom (inside our 5 / 6.75 mm margins, no change); found 3 mm vertical duplex offset → F5.3 | ✅ |
 | F2.5 | Format `a6-jott-insert` (85 × 148.5, 5 mm punched corners, outer margin 3 mm) + specimen `format-test-a6-jott-insert` (trim rulers, punch outline, fit checklist) | ✅ |
 | F2.6 | Print, trim, punch, fold, test-fit in the Jottbook: fits, proven by the running list (R5), no width / margin changes | ✅ |
+| F2.7 | Format `a6-jott-tip-in`: a leaf glued into the Jottbook by a 17 mm flap folded under it (fold = hinge), 88 × 148.5 (the middle page is 90 from the sewing, fold ≈ 2 mm off the gutter); layout `tip-in-a4` (4 leaves per A4, fronts left, backs right, fore-edges at the middle cut) + specimen `format-test-a6-jott-tip-in` | ✅ |
+| F2.8 | Print, cut, punch, fold the flap, tape into the Jottbook (middle and front): fit, hinge, duplex | ⏭️ |
 
 ## F3 — Style library
 
