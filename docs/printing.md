@@ -59,6 +59,20 @@ task print -- <booklet>
    Print from **SumatraPDF**, not a browser: browsers rasterise PDFs at low resolution before printing, so
    every line under ≈ 0.5 pt came out the same weight (style specimen sheet E, 2026-11-21). SumatraPDF renders
    at the resolution the driver asks for, so thin lines keep their weights.
+
+   **SumatraPDF scales by default.** Its page scaling defaults to `shrink`, and since the printer reports
+   margins it can't print, a full A4 page counts as "too big" and comes out at ≈ 97 % (the first tip-in print,
+   2026-12-11: an 88 mm leaf measured 85.5, the 80 mm box 77.8). The print dialog often has no scaling option,
+   so set it once in **Settings → Advanced Options…** (`SumatraPDF-settings.txt`):
+
+   ```
+   PrinterDefaults [
+       PrintScale = none
+   ]
+   ```
+
+   Save and restart SumatraPDF. (On the command line the same setting is `-print-settings noscale`.)
+   Check any print with a ruler on a working-area frame: it must measure what the format says.
 3. Cut every sheet across the middle (marks at both sides of the cut line, inside the printable area).
 4. Put the pile of **top halves on the pile of bottom halves**. For trimmed formats, trim the outer strips now
    (see [Trimmed formats](#trimmed-formats-jottbook-insert)).
