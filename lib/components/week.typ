@@ -4,7 +4,7 @@
 //
 // Three layers, kept apart:
 //   dates           which weeks (month-weeks, iso-week-monday); no drawing
-//   blocks          one piece of a page on a week grid: week label, heading band, habit table,
+//   blocks          one piece of a page on a week grid: week label (+ label-rule), heading band, habit table,
 //                   days (Tydzień), tasks (Zadania), dot area. Each takes the grid `g` and its first row.
 //   pages           week-page (label · habits · Tydzień · Zadania), notes-page (label · Notatki · dots)
 // Style: `week-layout` (row and column counts) and `week-theme` (every look choice, by role) are the
@@ -35,9 +35,12 @@
 // grid (lib/style.typ → grid-size), times `scale`.
 #let week-theme = (
   // heading bands: week label, Tydzień, Zadania, Notatki
-  week: (font: fonts.text, weight: "bold", tracking: 0.3pt),            // T48
-  dates: (font: fonts.text, scale: 0.85),                               // 23 – 29 listopada 2026
-  heading: (font: fonts.text, weight: "bold", tracking: 0.3pt),         // Tydzień, Zadania (centred)
+  // week label: sized by cap height as a share of the band, centred in it (2026-12-11: bigger, centred;
+  // the band has room, so here the grid-row size doesn't apply)
+  week: (font: fonts.text, weight: "bold", tracking: 0.3pt, cap: 0.6),  // T48
+  dates: (font: fonts.text, cap: 0.45),                                 // 23 – 29 listopada 2026
+  // Tydzień, Zadania, Notatki: centred in the band both ways; cap 0.44 keeps the grid-row size
+  heading: (font: fonts.text, weight: "bold", tracking: 0.3pt, cap: 0.44),
   band-fill: ink(8%),                                                   // heading rows (screen pick; calibrate W3)
   band-rule: pen("strong"),                                             // 1 pt black above every band
   label-rule: pen("strong"),                                            // 1 pt black under the week label (2026-12-11)
@@ -55,7 +58,7 @@
     column: rule("quiet"),     // between habit columns
     day: rule("quiet"),        // habit table: between days; Tydzień: right of the date column
     weekend: rule("regular"),  // habit table: before Saturday
-    under-band: rule("regular"), // under the Tydzień and Zadania bands
+    under-band: rule("strong"), // under the Tydzień, Zadania and Notatki bands (2026-12-11: more visible, was regular)
     // Tydzień, one step stronger than the habit table (2026-12-11: day separators must be stronger)
     days: rule("regular"),     // between days
     days-weekend: rule("strong"), // before Saturday, after Sunday
@@ -125,37 +128,54 @@
     width: wb.width, right: true)
   let at-centre(cx, row, role, body, ..extra) = place(top + left, dx: cx - wb.width / 2, dy: base(row, role.font),
     box(width: wb.width, align(center, gtext(role, body, ..extra))))
+  // text in a band of `rows` grid rows, sized by its cap height (role.cap × band height), caps centred
+  // in the band; at: left (x = left edge), right (x = right edge) or center (x = centre)
+  let in-band(xx, row, role, body, rows: 1, at: left) = {
+    let rl = role
+    let share = rl.remove("cap")
+    let h = rows * s
+    let cap = h * share
+    let t = in-role(rl, body, size: cap / font-metrics.at(rl.font).cap)
+    let by = y(row) + (h + cap) / 2
+    if at == center {
+      place(top + left, dx: xx - wb.width / 2, dy: by, box(width: wb.width, align(center, t)))
+    } else { put(xx, by, t, width: wb.width, right: at == right) }
+  }
   (layout: layout, theme: theme, n: n, rows: rows, x: x, y: y, hl: hl, vl: vl, area: area, dot: dot,
-   at-left: at-left, at-right: at-right, at-centre: at-centre)
+   at-left: at-left, at-right: at-right, at-centre: at-centre, in-band: in-band)
 }
 
 #let _off(g, i) = if i >= 5 { g.theme.day-off } else { (:) }
 
 // ==== blocks ====
 
-// Heading band: a tinted row under a 1 pt black rule, with an optional name centred on it.
+// Heading band: a tinted row under a 1 pt black rule, with an optional name centred in it.
 #let heading-band(g, row, name: none) = {
   let (x, y, n) = (g.x, g.y, g.n)
   (g.area)(x(0), y(row), x(n), y(row + 1), g.theme.band-fill)
   (g.hl)(x(0), x(n), y(row), g.theme.band-rule)
-  if name != none { (g.at-centre)((x(0) + x(n)) / 2, row, g.theme.heading, name) }
+  if name != none { (g.in-band)((x(0) + x(n)) / 2, row, g.theme.heading, name, at: center) }
 }
 
-// Week label: a band with the week number left and the date range right, a 1 pt rule under it;
-// write-in lines when undated (monday: none). Rows: layout.label-rows.
+// Week label: a band with the week number left and the date range right; write-in lines when
+// undated (monday: none). Rows: layout.label-rows. The rule under it: label-rule, drawn last.
 #let week-label(g, row, monday) = {
   let (x, y, n, th) = (g.x, g.y, g.n, g.theme)
   heading-band(g, row)
   if monday != none {
-    (g.at-left)(x(0) + 0.4mm, row, th.week, week-name(monday))
-    (g.at-right)(x(n) - 0.4mm, row, th.dates, date-range(monday, monday + duration(days: 6)))
+    let k = g.layout.label-rows
+    (g.in-band)(x(0) + 0.6mm, row, th.week, week-name(monday), rows: k)
+    (g.in-band)(x(n) - 0.6mm, row, th.dates, date-range(monday, monday + duration(days: 6)), rows: k, at: right)
   } else {
-    (g.at-left)(x(0) + 0.4mm, row, th.week, "T")
+    (g.in-band)(x(0) + 0.6mm, row, th.week, "T", rows: g.layout.label-rows)
     (g.hl)(x(1), x(3), y(row + 1) - 0.5mm, th.rules.blank)
     (g.hl)(x(n - 10), x(n), y(row + 1) - 0.5mm, th.rules.blank)
   }
-  (g.hl)(x(0), x(n), y(row + g.layout.label-rows), th.label-rule)
 }
+
+// The 1 pt rule under the week label. Drawn last on a page, so the block below (a table frame)
+// doesn't cover it.
+#let label-rule(g, row) = (g.hl)((g.x)(0), (g.x)(g.n), (g.y)(row + g.layout.label-rows), g.theme.label-rule)
 
 // Habit table: header rows for the names (layout.habit-head-rows), then one row a day with the
 // weekday letter; every other habit column faded. Rows: habit-head-rows + 7.
@@ -173,7 +193,10 @@
   for r in range(h + 1, e) { (g.hl)(x(0), x(n), y(r), if r == h + 5 { th.rules.weekend } else { th.rules.day }) }
   (g.vl)(x(c0), y(t), y(e), th.rules.label)
   (g.hl)(x(0), x(n), y(h), th.rules.frame)
-  place(top + left, dx: x(0), dy: y(t), rect(width: x(n) - x(0), height: y(e) - y(t), stroke: th.rules.frame))
+  // frame stroke inside the table's edges, so it lines up with the bands above and below
+  let fw = th.rules.frame.thickness
+  place(top + left, dx: x(0) + fw / 2, dy: y(t) + fw / 2,
+    rect(width: x(n) - x(0) - fw, height: y(e) - y(t) - fw, stroke: th.rules.frame))
   for i in range(7) { (g.at-centre)((x(0) + x(c0)) / 2, h + i, th.weekday, week-letters.at(i), .._off(g, i)) }
 }
 
@@ -240,6 +263,7 @@
     week-days(g, r-week, days)
     heading-band(g, r-task-band, name: "Zadania")
     week-tasks(g, r-tasks)
+    label-rule(g, 0)
   })
 }
 
@@ -250,6 +274,9 @@
   block(width: 100%, height: 100%, {
     week-label(g, 0, monday)
     heading-band(g, r-band, name: name)
-    dot-area(g, r-band + layout.section-rows)
+    let r-notes = r-band + layout.section-rows
+    (g.hl)((g.x)(0), (g.x)(g.n), (g.y)(r-notes), theme.rules.under-band)
+    dot-area(g, r-notes)
+    label-rule(g, 0)
   })
 }
