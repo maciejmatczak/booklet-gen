@@ -162,3 +162,14 @@
   let r = calc.rem(distance / step, 1)
   if r == 0 { 0mm } else { (1 - r) * step }
 }
+
+// ---- themes ----
+// A booklet's theme on top of a shared one: `over` wins, nested dictionaries are merged key by key
+// (so a booklet changes one rule without restating the others). Keys `over` adds are kept.
+#let merge(base, over) = {
+  let out = base
+  for (k, v) in over {
+    out.insert(k, if type(v) == dictionary and type(base.at(k, default: none)) == dictionary { merge(base.at(k), v) } else { v })
+  }
+  out
+}

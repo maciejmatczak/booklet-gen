@@ -36,7 +36,8 @@ Two parts: **Booklets** (one section per booklet: what it is, its format, its st
 | [running-list-a6-jott-insert](#running-list-a6-jott-insert) | Recurring chores, Alastair method: weekly + monthly tracker for 2027 | `a6-jott-insert` | ✅ printed, in the Jottbook |
 | [calendar-a6-jott-insert](#calendar-a6-jott-insert) | Calendar 2027 as a day list to write in, next to a weekly planner | `a6-jott-insert` | ⏭️ test print |
 | [calendar-a6-home](#calendar-a6-home) | The same calendar on home A6 (where it was first built) | `a6-home` | ⏸️ on hold |
-| [weekly-a6-jott-insert](#weekly-a6-jott-insert) | Weekly planner, one week per page, a month per insert: habits, the week, tasks | `a6-jott-insert` | ⏭️ built, calibrate |
+| [weekly-a6-jott-tip-in](#weekly-a6-jott-tip-in) | Weekly planner as tip-ins: a leaf a week, the week on the front, notes on the back | `a6-jott-tip-in` | ⏭️ test print |
+| [weekly-a6-jott-insert](#weekly-a6-jott-insert) | Weekly planner, one week per page, a month per insert: habits, the week, tasks | `a6-jott-insert` | ⏸️ on hold (the tip-in goes first) |
 
 ## running-list-a6-jott-insert
 
@@ -74,6 +75,21 @@ Later: notes on the 5 mm grid; the year as an input once 2028 data exists.
 The calendar's first build (C2), on home A6 (105 × 148.5, no trimming). It shares the day list with
 `calendar-a6-jott-insert` but keeps its own theme, which doesn't have the C4 choices (fill, note ink) yet.
 On hold while the Jottbook calendar is finished.
+
+## weekly-a6-jott-tip-in
+
+The weekly planner as Jottbook tip-ins: each week is one leaf, glued in as the week starts, between your own
+dated notes, so one bookmark always marks now. Front: the week page (as the insert, 22 columns: 21 habits).
+Back: notes for the same week (week label, **Notatki**, dots). Both weeklies draw the same week page from
+`lib/components/week.typ` with the shared style (`week-layout`, `week-theme`). Two-side proposals: [artifact](https://claude.ai/artifact/1cG64WLK7Hauw6dziiGdmT)
+(E chosen to test; prompts such as "one change this week" parked until researched).
+
+| #   | Step                                                          | Status |
+|-----|---------------------------------------------------------------|--------|
+| T1 | Design: two sides of a leaf compared (B tasks on the back, C habits as rows, D split on Thursday, E notes on the back, F one change this week) → E | ✅ |
+| T2 | Week page promoted to `lib/components/week.typ` (blocks, pages, dates, shared `week-layout` + `week-theme`; booklets `merge` their own looks); insert unchanged (pixel-compared). Shared style: 1 pt rule under the week label; Tydzień day lines `regular`, weekend lines `strong`, the 1st of a month black. Booklet: inputs `YEAR` + `week` (ISO), `weeks` (default 4: one A4 sheet), `dated=false`. Options: [README](booklets/weekly-a6-jott-tip-in/README.md) | ✅ |
+| T3 | Test print one sheet (4 weeks): cut, flap, glue in week by week; review the new rules, band tint, habit header, Zadania size | ⏭️ |
+| T4 | Final print | |
 
 ## weekly-a6-jott-insert
 
@@ -119,7 +135,7 @@ Later: the right-hand page as a different page (not decided; for now every page 
 | F2.5 | Format `a6-jott-insert` (85 × 148.5, 5 mm punched corners, outer margin 3 mm) + specimen `format-test-a6-jott-insert` (trim rulers, punch outline, fit checklist) | ✅ |
 | F2.6 | Print, trim, punch, fold, test-fit in the Jottbook: fits, proven by the running list (R5), no width / margin changes | ✅ |
 | F2.7 | Format `a6-jott-tip-in`: a leaf glued into the Jottbook by an 8 mm flap folded under it (fold = hinge), 88 × 148.5 (the middle page is 90 from the sewing, fold ≈ 2 mm off the gutter); layout `tip-in-a4` (4 leaves per A4, fronts left, backs right, fore-edges at the middle cut) + specimen `format-test-a6-jott-tip-in` | ✅ |
-| F2.8 | Print, cut, punch, fold the flap, tape into the Jottbook (middle and front): fit, hinge, duplex. First print: scaled to 97 % (SumatraPDF `PrintScale` shrink → `none`); fold ticks read as cut ticks, so the flap (then 17 mm, unmarked) was cut off → flap 8 mm with labelled marks (solid `cut`, dashed `fold`), `HINGE` label dropped | ⏭️ |
+| F2.8 | Print, cut, punch, fold the flap, tape into the Jottbook (middle and front): fit, hinge, duplex. **Fits** (2026-12-11, second print: leaf 88 mm, flap 8 mm). First print: scaled to 97 % (SumatraPDF `PrintScale` shrink → `none`); fold ticks read as cut ticks, so the flap (then 17 mm, unmarked) was cut off → flap 8 mm with labelled marks (solid `cut`, dashed `fold`), `HINGE` label dropped | ✅ |
 
 ## F3 — Style library
 

@@ -19,8 +19,9 @@ Top to bottom, in grid rows:
 | 1  | **Zadania** |
 | 7  | Tasks, two columns |
 
-The three heading rows are tinted bands under a 1 pt black rule, names centred. The weekend gets a light date
-column and bold labels, as in the calendar. A strong rule marks the 1st of a month inside a week.
+The three heading rows are tinted bands under a 1 pt black rule, names centred; a 1 pt rule also runs under the
+week label. In Tydzień the days are split by `regular` rules and the weekend by `strong` ones; a black rule marks
+the 1st of a month inside a week. The weekend gets a light date column and bold labels, as in the calendar.
 
 ## Options
 
@@ -39,6 +40,7 @@ task print YEAR=2026 INPUTS="--input month=12" -- weekly-a6-jott-insert
 task print INPUTS="--input dated=false" -- weekly-a6-jott-insert
 ```
 
-**Look:** every style choice is one `theme` in [style.typ](style.typ), named by role; the row and column counts
-are `layout` in the same file. The build fails if fewer than 16 habit columns fit or Zadania has no room.
+**Look:** the page is [/lib/components/week.typ](../../lib/components/week.typ), shared with
+[weekly-a6-jott-tip-in](../weekly-a6-jott-tip-in/README.md). Its shared style (`week-theme`, `week-layout`) is
+there; [style.typ](style.typ) adds only this booklet's own, the cover. The build fails if fewer than 16 habit columns fit or Zadania has no room.
 Holidays aren't marked (no calendar data needed); only Saturday and Sunday count as the weekend.
