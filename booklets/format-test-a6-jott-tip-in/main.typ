@@ -2,8 +2,9 @@
 // only; style choices are made on A4 with booklets/style-specimen-a4). One A4 sheet: 4 leaves, 8 pages.
 // Shows the page model on every page: working area with the 5 mm dot grid, the corner
 // punch outline, and a ruler at the trimmed edge to check how accurate the cut was.
-// After printing: cut into 4 leaves, punch the fore-edge corners, fold the flap under, tape it into
-// the Jottbook (in the middle, where the page is narrowest) and see if the leaf fits and turns.
+// After printing: cut into 4 leaves, cut off the waste beyond each flap, punch the fore-edge corners,
+// fold the flap under, tape it into the Jottbook (in the middle, where the page is narrowest) and see
+// if the leaf fits and turns. Cut and fold marks are drawn by the imposition, on the flap side.
 #import "/lib/lib.typ": *
 
 #let fmt = a6-jott-tip-in
@@ -52,10 +53,6 @@
   place(top + left, dx: c.x, dy: c.y, rect(width: c.width, height: c.height, stroke: 0.6pt + black))
   trim-ruler(right)
   punch-outline(right)
-  // hinge label: the flap is folded on this edge
-  let sx = if right { 0mm } else { P.width - m.inside }
-  place(top + left, dx: sx, dy: P.height / 2 - 8mm, box(width: m.inside, height: 16mm,
-    align(center + horizon, rotate(-90deg, reflow: true, text(size: 4.5pt, weight: "bold", tracking: 1pt)[HINGE]))))
   // which leaf and side
   let leaf = calc.div-euclid(here().page() + 1, 2)
   place(top + left, dx: c.x + 1mm, dy: c.y + 1.5mm, label[leaf #leaf · #if right [front] else [back]])
@@ -72,7 +69,7 @@
   label[margins], label[inside #mm(m.inside) · outside #mm(m.outside) · top/bottom #mm(m.top)],
   label[working area], label[#mm(P.width - m.inside - m.outside) × #mm(P.height - m.top - m.bottom) mm],
   label[corners], label[#mm(fmt.corner) mm punch],
-  label[flap], label[#mm(fmt.imposition.sheet.width / 2 - P.width) mm at the inner edge, folded under],
+  label[flap], label[#mm(fmt.flap) mm at the inner edge, folded under (6 mm tape)],
   label[printed as], label[#fmt.imposition.name, 4 leaves per A4],
 )
 
@@ -99,10 +96,11 @@
   #label[
     + Print at 100 %, duplex, long edge.
     + Cut the sheet in half across, then each half down the middle: 4 leaves.
+    + Cut off the strip at the outer edge at the solid "cut" ticks: an 8 mm flap stays.
     + Each leaf: front (odd page) and back read upright?
     + Read the trim rulers at the fore-edge: how many ticks are left?
     + Punch the 2 fore-edge corners: the dashed arcs show the cut.
-    + Score the flap at the fold ticks (HINGE side), fold it under the leaf.
+    + Score at the dashed "fold" ticks (the page edge), fold the flap under the leaf.
     + Tape (6 mm) on the flap, close to the fold.
     + Glue it in the middle of the Jottbook, fold ≈ 2 mm from the gutter.
     + Does the leaf stay inside the page? Turn it: does it lie flat both ways?

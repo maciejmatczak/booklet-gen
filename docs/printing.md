@@ -93,20 +93,24 @@ and a fit checklist.
 
 `a6-jott-tip-in` is a single leaf glued into a Jottbook Pocket A6 page instead of a booklet: **88 × 148.5**. The
 narrowest page, in the middle of the book, is 90 mm from the sewing to the edge, and the leaf's fold sits ≈ 2 mm from
-the gutter. The leaf has a **17 mm flap** at its inner edge (the rest of its 105 mm A4 cell): folded under the leaf,
-it holds the 6 mm glue tape, and the fold is the hinge. One leaf = 2 pages (front odd, back even).
+the gutter. The leaf has an **8 mm flap** at its inner edge (6 mm glue tape + 2 mm at the fold): folded under the
+leaf, it holds the tape, and the fold is the hinge. The rest of the 105 mm A4 cell (9 mm at the sheet edge) is waste.
+One leaf = 2 pages (front odd, back even).
 
 Layout `tip-in-a4` (`lib/impose.typ` → `tip-in-order`): 4 leaves per A4 sheet. On each sheet side the left column
 shows fronts and the right column backs, fore-edges meeting at the vertical middle; duplex puts every back behind
-its front. The ticks: across the middle = cut; at the vertical middle = cut (the fore-edges); 17 mm from the sheet
-sides = flap fold. At the table:
+its front. The marks: **solid = cut, dashed = fold**. Across the middle and down the middle = cut (the fore-edges);
+at the page's inner edge = `fold` (dashed, the hinge); 8 mm further out = `cut` (the flap's end). The words `cut` and
+`fold` sit on the flap and waste side, never on the page. At the table:
 
-1. Cut across the middle, then each half down the middle: 4 leaves. The flap edge is the sheet edge (no trim).
-2. **Punch the 2 fore-edge corners** (5 mm corner punch).
-3. Score and fold the flap under the leaf, tape it, glue it in with the fold ≈ 2 mm from the gutter.
+1. Cut across the middle, then each half down the middle: 4 leaves.
+2. **Cut off the waste strip** at the solid `cut` ticks: an 8 mm flap stays.
+3. **Punch the 2 fore-edge corners** (5 mm corner punch).
+4. Score at the dashed `fold` ticks, fold the flap under the leaf, tape it, glue it in with the fold ≈ 2 mm from the gutter.
 
-`booklets/format-test-a6-jott-tip-in` checks it: trim rulers at the fore-edge, the punch outline, `HINGE` at the flap
-side, leaf and side on every page, and a fit checklist.
+`booklets/format-test-a6-jott-tip-in` checks it: trim rulers at the fore-edge, the punch outline, leaf and side on
+every page, and a fit checklist. First print (2026-12-11): the ticks at the fold looked like cut ticks and a `HINGE`
+label inside the page read as "fold here", so the flap was cut off; hence the dashed, labelled fold marks.
 
 ### Printer calibration
 

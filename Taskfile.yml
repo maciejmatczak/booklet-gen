@@ -207,7 +207,7 @@ tasks:
     cmds:
       - task: build
       - typst compile {{.TYPST_FLAGS}} --input pdf=/build/{{.NAME}}.pdf --input pages={{.PAGES}} --input format={{.FORMAT}} lib/print.typ build/{{.NAME}}-print.pdf
-      - 'echo "→ build/{{.NAME}}-print.pdf: {{.PAGES}} pages, {{.FORMAT}}. Print at 100%, duplex, flip on long edge. {{if eq .FORMAT "a6-jott-tip-in"}}Cut across and down the middle (4 leaves), punch the fore-edge corners, fold the flap under at the fold ticks.{{else}}Cut, stack top halves on bottom halves, trim at the trim ticks (if any), fold, nest.{{end}}"'
+      - 'echo "→ build/{{.NAME}}-print.pdf: {{.PAGES}} pages, {{.FORMAT}}. Print at 100%, duplex, flip on long edge. {{if eq .FORMAT "a6-jott-tip-in"}}Cut across and down the middle (4 leaves), cut off the waste at the solid cut ticks (8 mm flap stays), punch the fore-edge corners, fold the flap under at the dashed fold ticks.{{else}}Cut, stack top halves on bottom halves, trim at the trim ticks (if any), fold, nest.{{end}}"'
 
   print:variants:
     desc: "Print every variant a booklet lists in booklets/<booklet>/variants (one INPUTS line each), each to its own file"

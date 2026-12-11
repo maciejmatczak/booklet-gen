@@ -12,6 +12,7 @@
 //   dead-zone:  printer can't print this close to the sheet edge (marks stay inside it)
 //   spine:      lost to the binding (fold curvature, sewing holes)
 //   corner:     radius of the outer corners after punching, or none (square)
+//   flap:       tip-in only: width of the glue flap at the inner edge
 //   imposition: how pages are laid out on the printed sheet (a layout below)
 // Design margins are a separate, per-booklet choice on top of the physical margins.
 // Background and reasoning: docs/printing.md
@@ -35,7 +36,8 @@
 // four single leaves, nothing folded into a booklet. Each leaf is printed on both sides: its front
 // (odd page) in one column and its back (even page) behind it, so a sheet side shows fronts on the
 // left and backs on the right. The pages meet at the vertical middle cut (their fore-edges); the
-// rest of the cell at the sheet's outer side is the glue flap, folded at the page's inner edge.
+// rest of the cell at the sheet's outer side holds the glue flap (format.flap wide, folded at the page's
+// inner edge) and, beyond its cut, waste.
 // Page order: impose.typ → tip-in-order().
 #let tip-in-a4 = (
   name: "tip-in-a4",
@@ -87,8 +89,8 @@
 //   width 88:           the narrowest page, in the middle of the book, is 90 from the sewing to
 //                       the edge; the fold sits ≈ 2 mm from the gutter (measured 2026-12-10)
 //   height 148.5:       half of A4, as the insert (Jottbook page 150)
-//   flap 17:            the rest of the A4 cell (105 − 88), uncut at the sheet edge; holds the
-//                       6 mm glue tape and hides under the leaf
+//   flap 8:             6 mm glue tape + 2 mm at the fold; folded under the leaf. The rest of the
+//                       A4 cell (105 − 88 − 8 = 9 mm at the sheet edge) is waste, cut off
 //   corner 5:           the 2 fore-edge corners punched, like the notebook's
 //   outside 3:          safety from the middle cut (the fore-edge)
 //   inside 5:           the hinge
@@ -101,6 +103,7 @@
   dead-zone: 5mm,
   spine: 5mm,
   corner: 5mm,
+  flap: 8mm,
   imposition: tip-in-a4,
 )
 

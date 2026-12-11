@@ -70,7 +70,8 @@
 
 // Small marks inside the printable area, to guide cutting, trimming and folding.
 // cut-stack: ticks at the vertical middle = fold, ticks in the waste = trim.
-// tip-in: ticks at the vertical middle = cut (the fore-edges), ticks in the waste = flap fold (the hinge).
+// tip-in: solid = cut, dashed = fold. The vertical middle = cut (the fore-edges); at the page's inner edge =
+// fold (the hinge, dashed, labelled "fold"); a flap's width further out = cut (the flap's end, labelled "cut").
 #let _marks(fmt) = {
   let g = _geometry(fmt)
   let (width: cw, height: ch) = g.cell
@@ -80,18 +81,41 @@
   // cut line, at both sheet sides
   place(dx: d, dy: ch, line(length: len, stroke: st))
   place(dx: 2 * cw - d - len, dy: ch, line(length: len, stroke: st))
-  // fold line, at top and bottom of the sheet, and on both sides of the cut, so each half
-  // keeps a tick at both ends after cutting (the middle is not a sheet edge: no dead zone there)
+  // vertical middle (cut-stack: fold; tip-in: cut), at top and bottom of the sheet, and on both sides of
+  // the cut, so each half keeps a tick at both ends after cutting (the middle is not a sheet edge: no dead zone)
   place(dx: cw, dy: d, line(length: len, angle: 90deg, stroke: st))
   place(dx: cw, dy: ch - len, line(length: len, angle: 90deg, stroke: st))
   place(dx: cw, dy: ch, line(length: len, angle: 90deg, stroke: st))
   place(dx: cw, dy: 2 * ch - d - len, line(length: len, angle: 90deg, stroke: st))
-  // trim ticks: short vertical lines on the trim line, where the fold ticks are (sheet top and bottom,
-  // both sides of the cut), so each half shows its trim line at both ends. Vertical only: a horizontal
-  // tick would read as "cut across here".
-  if g.waste > d {
+  let ys = (d, ch - len, ch, 2 * ch - d - len) // top and bottom of each half
+  if fmt.imposition.order == "tip-in" {
+    // flap: fold at the page edge (dashed), cut a flap's width further out (solid), each labelled on the
+    // flap side / waste side, so no word lands on the page
+    assert("flap" in fmt and fmt.flap != none, message: "impose: a tip-in format needs `flap`")
+    let fold-st = (paint: black, thickness: 0.3pt, dash: "densely-dashed")
+    let cut-x = g.waste - fmt.flap
+    assert(cut-x >= d, message: "impose: the flap's cut falls in the printer's dead zone")
+    let lbl(body) = text(size: 5pt, body)
+    for (fold, cut, out) in ((g.waste, cut-x, -1), (2 * cw - g.waste, 2 * cw - cut-x, 1)) {
+      for y in ys {
+        place(dx: fold, dy: y, line(length: len, angle: 90deg, stroke: fold-st))
+        place(dx: cut, dy: y, line(length: len, angle: 90deg, stroke: st))
+        // labels beside their tick, towards the sheet edge (on the flap / in the waste)
+        let at-x(x, body) = if out < 0 {
+          place(dx: x - 0.6mm - 10mm, dy: y + 0.4mm, box(width: 10mm, align(right, lbl(body))))
+        } else {
+          place(dx: x + 0.6mm, dy: y + 0.4mm, lbl(body))
+        }
+        at-x(fold, [fold])
+        at-x(cut, [cut])
+      }
+    }
+  } else if g.waste > d {
+    // trim ticks: short vertical lines on the trim line, where the fold ticks are (sheet top and bottom,
+    // both sides of the cut), so each half shows its trim line at both ends. Vertical only: a horizontal
+    // tick would read as "cut across here".
     for x in (g.waste, 2 * cw - g.waste) {
-      for y in (d, ch - len, ch, 2 * ch - d - len) {
+      for y in ys {
         place(dx: x, dy: y, line(length: len, angle: 90deg, stroke: st))
       }
     }
