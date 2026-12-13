@@ -21,6 +21,9 @@ tasks:
   recurring-monthly-a6-jott-insert:2026-12..2027-01:
     desc: "Recurring monthly, December 2026 – January 2027"
     cmds: ['task print YEAR=2026 INPUTS="--input month=12 --input months=2" -- recurring-monthly-a6-jott-insert']
+  recurring-monthly-a6-jott-insert:2027-q1:
+    desc: "Recurring monthly, Q1 2027 (January – March)"
+    cmds: ['task print YEAR=2027 INPUTS="--input month=1 --input months=3" -- recurring-monthly-a6-jott-insert']
   recurring-weekly-monthly-a6-jott-insert:2027:
     desc: "Recurring weekly + monthly, 2027, half a year per spread (printed, in the Jottbook)"
     cmds: ['task print YEAR=2027 -- recurring-weekly-monthly-a6-jott-insert']

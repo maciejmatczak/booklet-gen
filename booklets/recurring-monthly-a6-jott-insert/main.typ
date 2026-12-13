@@ -11,7 +11,7 @@
 // Page 1 is the cover; the recurring pages follow, from page 2 (a left page), so pages 2|3 are a spread.
 // Page 4, the last, is a recurring page too (the booklet's back).
 #import "/lib/lib.typ": *
-#import "/lib/components/recurring.typ": recurring-page, recurring-cover, month-span, month-span-cols, month-short
+#import "/lib/components/recurring.typ": recurring-page, recurring-cover, month-span, month-span-cols, month-short, quarter-name
 #import "style.typ": layout, theme
 
 #let year = year-input()
@@ -26,11 +26,12 @@
 #let cols = month-span-cols(span)
 #let (first, last) = (span.first(), span.last())
 #let years = if first.at(0) == last.at(0) { str(year) } else { str(first.at(0)) + "–" + str(calc.rem(last.at(0), 100)) }
-// the span in words, when it isn't one whole calendar year: "gru 2026 – gru 2027"
-#let span-text = if month == 1 and months == 12 { none } else {
+// the span in words, when it isn't one whole calendar year: "kw. I" for a quarter, else "gru 2026 – sty 2027"
+#let is-quarter = months == 3 and calc.rem(month - 1, 3) == 0
+#let span-text = if month == 1 and months == 12 { none } else if is-quarter { quarter-name(int((month - 1) / 3) + 1) } else {
   month-short(first.at(1)) + " " + str(first.at(0)) + " – " + month-short(last.at(1)) + " " + str(last.at(0))
 }
-#let heads = (title: if span-text == none { str(year) } else { span-text }, name: "co", interval: "ile")
+#let heads = (title: if span-text == none { str(year) } else if is-quarter { str(year) + " – " + span-text } else { span-text }, name: "co", interval: "ile")
 
 #show: booklet.with(format: a6-jott-insert)
 
