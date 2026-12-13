@@ -1,7 +1,7 @@
 version: "3"
 
 # Usage: task <name> -- <booklet>      e.g.  task preview YEAR=2027 -- calendar-a6-jott-insert
-# The booklet name is the folder under booklets/. Dated booklets (calendars, the running list) need YEAR;
+# The booklet name is the folder under booklets/. Dated booklets (calendars, the recurring booklets) need YEAR;
 # their data too: task data YEAR=2027.
 
 vars:
@@ -18,8 +18,8 @@ vars:
   # Output name: <content>-<year>-<format>, plus the inputs when given, so years and variants don't overwrite
   # each other. The year goes before the format (booklet names end with a format name from lib/formats.typ):
   #   YEAR=2027 -- calendar-a6-jott-insert                       → build/calendar-2027-a6-jott-insert.pdf
-  #   YEAR=2027 INPUTS="--input style=modern" -- running-list-a6-jott-insert
-  #                                                               → build/running-list-2027-a6-jott-insert-style-modern.pdf
+  #   YEAR=2027 INPUTS="--input style=modern" -- recurring-weekly-monthly-a6-jott-insert
+  #                                                               → build/recurring-weekly-monthly-2027-a6-jott-insert-style-modern.pdf
   NAME:
     sh: |
       b="{{.CLI_ARGS}}"; y="{{.YEAR}}"
@@ -31,6 +31,12 @@ vars:
         b="$n"
       fi
       echo "$b{{if .INPUTS}}-{{.INPUTS | replace "--input " "" | trim | replace " " "-" | replace "=" "-"}}{{end}}"
+
+# The index of runs we print (task <booklet>:<period>): prints.yml
+includes:
+  prints:
+    taskfile: ./prints.yml
+    flatten: true
 
 tasks:
   default:

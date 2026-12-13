@@ -1,4 +1,4 @@
-// Recurring-chore tracker (Alastair method): one row per chore, a name field, then one mark position per
+// Recurring chores (Alastair method): one row per chore, a name field, then one mark position per
 // week or month. A spread is a name field on the left page, the time columns after it; when they don't fit
 // on the right page, the first months move to the left page beside the names, so the fold falls on a
 // month (quarter) boundary.
@@ -6,68 +6,10 @@
 // Two styles share this geometry and differ only in roles (style.typ): classic (a table) and modern
 // (a grey field per chore flowing into the chore's axis).
 #import "/lib/lib.typ": *
-#import "/lib/components/day-list.typ": in-role, months-nom
-
-// ==== dates ====
-
-// Mondays of a year (each starts a week column).
-#let mondays(year) = {
-  let d = datetime(year: year, month: 1, day: 1)
-  d = d + duration(days: calc.rem(8 - d.weekday(), 7))
-  let out = ()
-  while d.year() == year {
-    out.push(d)
-    d = d + duration(days: 7)
-  }
-  out
-}
-
-#let month-short(m) = months-nom.at(m - 1).clusters().slice(0, 3).join() // "sty", "paź"
-
-// Time columns: top = label above (month or quarter), sub = label on the column, strong = boundary on its left.
-#let week-cols(ds) = ds.enumerate().map(((j, d)) => {
-  let new-month = j == 0 or ds.at(j - 1).month() != d.month()
-  (top: if new-month { month-short(d.month()) } else { none }, sub: str(d.day()), strong: new-month)
-})
-#let month-cols() = range(1, 13).map(m => {
-  let q = calc.rem(m - 1, 3) == 0
-  (top: if q { "Q" + str(int((m - 1) / 3) + 1) } else { none }, sub: month-short(m), strong: q)
-})
-
-// ==== drawing helpers (coordinates in the working area) ====
-
-#let _h(x, y, l, s) = place(top + left, dx: x, dy: y, line(length: l, stroke: s))
-#let _v(x, y, l, s) = place(top + left, dx: x, dy: y, line(length: l, angle: 90deg, stroke: s))
-#let _dot(cx, cy, d) = place(top + left, dx: cx - d.size / 2, dy: cy - d.size / 2,
-  circle(radius: d.size / 2, fill: d.paint, stroke: none))
-
-// Label on grid row r (from the top), sized from the grid; anchor: left | center | right of x.
-#let _label(st, s, r, x, body, anchor: left) = {
-  let t = in-role(st.label, body, size: grid-size(s, st.label.font))
-  let y = (r + 1) * s - grid-baseline-lift(s, st.label.font)
-  if anchor == left { place(top + left, dx: x, dy: y, t) }
-  else if anchor == center { place(top + left, dx: x - 10mm, dy: y, box(width: 20mm, align(center, t))) }
-  else { place(top + left, dx: x - 30mm, dy: y, box(width: 30mm, align(right, t))) }
-}
-
-// Modern name field: a rounded rectangle whose right end tapers to a point on the chore's axis.
-#let _field(x0, xe, cy, hh, nf) = {
-  let (r, lt, t) = (nf.radius, nf.taper, 0.05mm)
-  let xb = xe - lt
-  let (y1, y2) = (cy - hh, cy + hh)
-  place(top + left, curve(fill: nf.paint, stroke: nf.at("stroke", default: none),
-    curve.move((x0 + r, y1)),
-    curve.line((xb, y1)),
-    curve.cubic((xb + lt * 0.55, y1), (xe - lt * 0.45, cy - t), (xe, cy - t)),
-    curve.line((xe, cy + t)),
-    curve.cubic((xe - lt * 0.45, cy + t), (xb + lt * 0.55, y2), (xb, y2)),
-    curve.line((x0 + r, y2)),
-    curve.quad((x0, y2), (x0, y2 - r)),
-    curve.line((x0, y1 + r)),
-    curve.quad((x0, y1), (x0 + r, y1)),
-    curve.close(),
-  ))
-}
+#import "/lib/components/day-list.typ": in-role
+// Dates and drawing helpers are shared with the other recurring booklets (/lib/components/recurring.typ).
+#import "/lib/components/recurring.typ": (mondays, month-short, week-cols, month-cols, recurring-cover,
+  h-line as _h, v-line as _v, mark-dot as _dot, grid-label as _label, name-field as _field)
 
 // ==== geometry ====
 
@@ -149,7 +91,7 @@
 
 // One spread: left page (names + the first columns), pagebreak, right page (the rest).
 // Must start on a left page. cw: column width (grid steps); heads: name-field labels.
-#let tracker-spread(cols, cw, preset, st, heads) = {
+#let recurring-spread(cols, cw, preset, st, heads) = {
   // spine: the inside margin, which the axes cross to reach the fold
   let geo() = _geometry(preset, cols, cw, current-work-box()) + (spine: booklet-format().physical.inside)
   context {
@@ -169,12 +111,5 @@
 
 // ==== cover ====
 
-#let cover-page(year, c) = {
-  let t(role, body) = align(center, in-role(role, body, baseline: false))
-  place(horizon + center, dy: -10mm, stack(dir: ttb, spacing: 0pt,
-    t(c.label, upper("zadania cykliczne")), v(4mm),
-    t(c.year, str(year)), v(3mm),
-    align(center, line(length: 12mm, stroke: c.rule)), v(3.5mm),
-    t(c.span, "tygodnie · miesiące"),
-  ))
-}
+#let cover-page(year, c) = recurring-cover("zadania cykliczne", str(year), "tygodnie · miesiące",
+  c + (title: c.year))

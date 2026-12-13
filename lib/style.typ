@@ -86,6 +86,7 @@
 #let steps = (
   standard: 5mm,
   weeks: 3.55mm, // Hobonichi Weeks
+  fine: 3mm,     // recurring booklets: a quarter of weeks next to the names
 )
 // ---- text on grid rows ----
 // Text set on a grid row takes its size from the grid, not from a fixed size:
@@ -94,7 +95,8 @@
 // Chosen on paper per step (specimen H1/H4, H9/H12, 2026-11-29); both give an x-height of ≈ 1.15–1.2 mm:
 //   5 mm:    0.24 → Literata ≈ 6.7 pt, Caveat ≈ 8.5 pt
 //   3.55 mm: 0.32 → Literata ≈ 6.35 pt, Caveat ≈ 8.05 pt
-#let grid-x-shares = (standard: 0.24, weeks: 0.32)
+//   3 mm:    0.35 → Literata ≈ 5.9 pt (x-height ≈ 1.05 mm; starting value, not checked on paper)
+#let grid-x-shares = (standard: 0.24, weeks: 0.32, fine: 0.35)
 #let grid-x-share(step) = {
   let key = steps.keys().find(k => steps.at(k) == step)
   assert(key != none and key in grid-x-shares, message: "no grid-x-share for step " + repr(step))

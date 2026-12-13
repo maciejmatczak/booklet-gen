@@ -12,9 +12,9 @@
 //           8 | 1 ladders: grey 0.3 | 0.48 pt and black | grey 0.2 pt
 // Goal: the faintest look that still prints well, unless the layout needs clear separation.
 // Print as spreads in order (not the booklet imposition), so each row of the sheet is one spread:
-//   task print INPUTS="--input calibrate=true --input order=reading" -- running-list-a6-jott-insert
+//   task print INPUTS="--input calibrate=true --input order=reading" -- recurring-weekly-monthly-a6-jott-insert
 #import "/lib/lib.typ": *
-#import "components.typ": _field, _h, _v, _dot, _label, tracker-spread, week-cols, mondays
+#import "components.typ": _field, _h, _v, _dot, _label, recurring-spread, week-cols, mondays
 
 #let _line(w, dash: none, paint: black) = (paint: paint, thickness: w, dash: dash)
 // Fitting values shown with whatever is under test (change after a print, then print again).
@@ -81,7 +81,7 @@
   let heads = (name: "co", interval: "ile", sub: "pon. →")
   let spread(label, stroke) = {
     context _label(modern, preset.step, 0, 0mm, label)
-    tracker-spread(weeks, preset.step, preset, modern + (month-line: stroke), heads)
+    recurring-spread(weeks, preset.step, preset, modern + (month-line: stroke), heads)
   }
   // ladders, one week column apart, across rows at the chosen axis and dot (pages 1 and 8: one spread)
   let ladder-a = () => _cal-page(preset, modern, "1 · month lines: black | grey 0.2 pt", fit-rows,

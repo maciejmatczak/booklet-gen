@@ -11,6 +11,19 @@ task data YEAR=2027                              # data for a year: holidays + f
 task preview YEAR=2027 -- calendar-a6-jott-insert
 ```
 
+## What we print: the index
+
+Every run we print is a named task in [prints.yml](prints.yml): `task <booklet>:<period>` makes its
+print-ready A4 file. `task --list` shows them all.
+
+```bash
+task recurring-weekly-a6-jott-insert:2027-q1
+task weekly-a6-jott-tip-in:2026-w51
+```
+
+Periods: `2027` a year, `2026-12` a month, `2027-q1` a quarter, `2026-12..2027-01` a run of months, `2026-w51` from an
+ISO week, `undated`, `calibration`. Planning a new run: add an entry (and keep it, it records how to reprint).
+
 ## Layout
 
 | Path            | Purpose                                                        |

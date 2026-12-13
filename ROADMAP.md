@@ -33,8 +33,8 @@ Two parts: **Booklets** (one section per booklet: what it is, its format, its st
 
 | Booklet | What | Format | Status |
 |---------|------|--------|--------|
-| [recurring-weekly-a6-jott-insert](#recurring-weekly-a6-jott-insert) | Recurring chores, weekly: one quarter per page, 21 chores a page | `a6-jott-insert` | ⏭️ period options, test print |
-| [recurring-monthly-a6-jott-insert](#recurring-monthly-a6-jott-insert) | Recurring chores, monthly: the year on one page, 21 chores a page | `a6-jott-insert` | ⏭️ period options, test print |
+| [recurring-weekly-a6-jott-insert](#recurring-weekly-a6-jott-insert) | Recurring chores, weekly: one quarter per page, 21 chores a page | `a6-jott-insert` | ⏭️ test print |
+| [recurring-monthly-a6-jott-insert](#recurring-monthly-a6-jott-insert) | Recurring chores, monthly: the year on one page, 21 chores a page | `a6-jott-insert` | ⏭️ test print |
 | [recurring-weekly-monthly-a6-jott-insert](#recurring-weekly-monthly-a6-jott-insert) | Recurring chores, Alastair method: weekly + monthly for 2027 | `a6-jott-insert` | ✅ printed, in the Jottbook; replaced by the two above (too few chores) |
 | [calendar-a6-jott-insert](#calendar-a6-jott-insert) | Calendar 2027 as a day list to write in, next to a weekly planner | `a6-jott-insert` | ⏭️ test print |
 | [calendar-a6-home](#calendar-a6-home) | The same calendar on home A6 (where it was first built) | `a6-home` | ⏸️ on hold |
@@ -52,8 +52,8 @@ Recurring chores, weekly: one quarter per page (13–14 weeks × 3 mm) beside th
 |-----|---------------------------------------------------------------|--------|
 | RW1 | Design (mockup): a quarter per page on a 3 mm grid, name field takes the rest, 6 mm rows; monthly as its own booklet, the year on one page | ✅ |
 | RW2 | Shared `lib/components/recurring.typ` (dates, drawing, `recurring-page`, cover, `recurring-layout` + `recurring-theme`); recurring-weekly-monthly-a6-jott-insert uses it, pixel-identical. Booklets `recurring-weekly-` (`quarter`, `pages`) and `recurring-monthly-a6-jott-insert` (`pages`); library grid step `fine` 3 mm | ✅ |
-| RW3 | Period options: December 2026 now, then Q1 2027 (weekly) and the monthly across the year boundary | ⏭️ |
-| RW4 | Test print: 3 mm grid text and two-digit dates, 6 mm rows for handwriting | |
+| RW3 | Period options: weekly `quarter` or `month` (December 2026); monthly `month` + `months` (December run: December 2026 – January 2027); titles "2027 – kw. I", cover year big | ✅ |
+| RW4 | Test print: 3 mm grid text and two-digit dates, 6 mm rows for handwriting | ⏭️ |
 | RW5 | Print December 2026, then Q1 2027; in the Jottbook | |
 
 ## recurring-weekly-monthly-a6-jott-insert

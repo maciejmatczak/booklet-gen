@@ -1,4 +1,4 @@
-// Booklet styles for running-list-a6-jott-insert, on top of /lib/style.typ.
+// Booklet styles for recurring-weekly-monthly-a6-jott-insert, on top of /lib/style.typ.
 #import "/lib/lib.typ": *
 
 // Tracker geometry: the same for every style (only the roles below change).

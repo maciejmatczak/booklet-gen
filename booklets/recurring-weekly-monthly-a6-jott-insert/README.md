@@ -1,6 +1,6 @@
-# running-list-a6-jott-insert
+# recurring-weekly-monthly-a6-jott-insert
 
-A tracker for recurring chores, Alastair method: write a chore with its interval (`odkurzanie 2w`), put a dot
+Recurring chores, Alastair method: write a chore with its interval (`odkurzanie 2w`), put a dot
 where it is next due, cross it when done, then put the next dot one interval later. Two sections: **weekly**
 (the year as weeks) and **monthly** (the year as months). Daily chores are not tracked here; the weekly planner
 covers them.
@@ -13,6 +13,9 @@ https://claude.ai/artifact/B6mt7G6jXwKcYwh1KQMxeg
 
 **Status: done.** Modern, 2027: printed, cut, folded and in the Jottbook. Classic is built but not tuned on
 paper.
+In use it held too few chores (18 a spread): it is followed by [recurring-weekly-a6-jott-insert](../recurring-weekly-a6-jott-insert/README.md)
+(a quarter per page) and [recurring-monthly-a6-jott-insert](../recurring-monthly-a6-jott-insert/README.md) (the year per page).
+Its dates and drawing helpers now come from [/lib/components/recurring.typ](../../lib/components/recurring.typ).
 
 ## Options
 
@@ -24,16 +27,16 @@ Pass them as Typst inputs: `INPUTS="--input <name>=<value> …"`.
 |         | `classic`       |         | Table, black only: row rule per chore, a dot per week (not tuned on paper) |
 |         | `classic-lines` |         | Table, black only: row rule per chore, lines between weeks (not tuned on paper) |
 | `year`  | e.g. `2027`     | required | Year of the dates (weeks start on the year's Mondays); pass it as `YEAR=2027` |
-| `calibrate` | `true`      |         | Instead of the tracker: a calibration sheet for the modern style ([calibration.typ](calibration.typ)) |
+| `calibrate` | `true`      |         | Instead of the recurring pages: a calibration sheet for the modern style ([calibration.typ](calibration.typ)) |
 
 ```bash
-task preview YEAR=2027 -- running-list-a6-jott-insert
-task preview YEAR=2027 INPUTS="--input style=classic" -- running-list-a6-jott-insert
-task print:variants YEAR=2027 -- running-list-a6-jott-insert   # classic and modern, see variants
-task print YEAR=2027 INPUTS="--input calibrate=true --input order=reading" -- running-list-a6-jott-insert
+task preview YEAR=2027 -- recurring-weekly-monthly-a6-jott-insert
+task preview YEAR=2027 INPUTS="--input style=classic" -- recurring-weekly-monthly-a6-jott-insert
+task print:variants YEAR=2027 -- recurring-weekly-monthly-a6-jott-insert   # classic and modern, see variants
+task print YEAR=2027 INPUTS="--input calibrate=true --input order=reading" -- recurring-weekly-monthly-a6-jott-insert
 ```
 
-Outputs are named by their inputs: `build/running-list-a6-jott-insert-style-modern-print.pdf`,
+Outputs are named by their inputs: `build/recurring-weekly-monthly-a6-jott-insert-style-modern-print.pdf`,
 `…-style-classic-print.pdf`, `…-calibrate-true-order-reading-print.pdf`.
 
 **Calibration sheet** (8 pages, one A4 sheet, the booklet's own format; print from SumatraPDF). One aspect per

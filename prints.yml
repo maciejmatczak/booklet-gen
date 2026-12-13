@@ -1,0 +1,57 @@
+version: "3"
+
+# Index of the things we print: one task per booklet run, each making its print-ready A4 file
+# (build/<name>-print.pdf, see `task print`). `task --list` shows them with the rest.
+#
+# Name: <booklet>:<period>, the booklet's folder name, then what the run covers:
+#   2027               a year           2026-12            a month        2027-q1   a quarter
+#   2026-12..2027-01   a run of months  2026-w51           from an ISO week (desc says how many)
+#   undated            no dates         calibration        the booklet's calibration sheet
+# Add an entry when you plan a run; keep it afterwards: it records how to reprint.
+# Each entry runs a fresh `task print` (top-level vars are computed from the inputs once per run).
+
+tasks:
+  # ---- recurring chores ----
+  recurring-weekly-a6-jott-insert:2026-12:
+    desc: "Recurring weekly, December 2026 (4 weeks)"
+    cmds: ['task print YEAR=2026 INPUTS="--input month=12" -- recurring-weekly-a6-jott-insert']
+  recurring-weekly-a6-jott-insert:2027-q1:
+    desc: "Recurring weekly, Q1 2027 (13 weeks)"
+    cmds: ['task print YEAR=2027 INPUTS="--input quarter=1" -- recurring-weekly-a6-jott-insert']
+  recurring-monthly-a6-jott-insert:2026-12..2027-01:
+    desc: "Recurring monthly, December 2026 – January 2027"
+    cmds: ['task print YEAR=2026 INPUTS="--input month=12 --input months=2" -- recurring-monthly-a6-jott-insert']
+  recurring-weekly-monthly-a6-jott-insert:2027:
+    desc: "Recurring weekly + monthly, 2027, half a year per spread (printed, in the Jottbook)"
+    cmds: ['task print YEAR=2027 -- recurring-weekly-monthly-a6-jott-insert']
+  recurring-weekly-monthly-a6-jott-insert:calibration:
+    desc: "Recurring weekly + monthly: calibration sheet of the modern style (uncut, reading order)"
+    cmds: ['task print YEAR=2027 INPUTS="--input calibrate=true --input order=reading" -- recurring-weekly-monthly-a6-jott-insert']
+
+  # ---- weekly planner ----
+  weekly-a6-jott-tip-in:2026-w51:
+    desc: "Weekly tip-ins from ISO week 51 of 2026 (4 leaves, one A4 sheet)"
+    cmds: ['task print YEAR=2026 INPUTS="--input week=51" -- weekly-a6-jott-tip-in']
+  weekly-a6-jott-tip-in:undated:
+    desc: "Weekly tip-ins, undated (4 leaves)"
+    cmds: ['task print INPUTS="--input dated=false" -- weekly-a6-jott-tip-in']
+  weekly-a6-jott-insert:2026-12:
+    desc: "Weekly insert, December 2026 (on hold: the tip-in goes first)"
+    cmds: ['task print YEAR=2026 INPUTS="--input month=12" -- weekly-a6-jott-insert']
+  weekly-a6-jott-insert:undated:
+    desc: "Weekly insert, undated (5 weeks)"
+    cmds: ['task print INPUTS="--input dated=false" -- weekly-a6-jott-insert']
+
+  # ---- calendar ----
+  calendar-a6-jott-insert:2027:
+    desc: "Calendar day list, 2027"
+    cmds: ['task print YEAR=2027 -- calendar-a6-jott-insert']
+  calendar-a6-jott-insert:2026-12:
+    desc: "Calendar day list, December 2026"
+    cmds: ['task print YEAR=2026 INPUTS="--input month=12" -- calendar-a6-jott-insert']
+  calendar-a6-jott-insert:calibration:
+    desc: "Calendar: calibration sheet of the day-off fill (uncut, reading order)"
+    cmds: ['task print YEAR=2027 INPUTS="--input calibrate=true --input order=reading" -- calendar-a6-jott-insert']
+  calendar-a6-home:2027:
+    desc: "Calendar on home A6, 2027 (on hold)"
+    cmds: ['task print YEAR=2027 -- calendar-a6-home']
