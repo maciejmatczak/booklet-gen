@@ -33,21 +33,38 @@ Two parts: **Booklets** (one section per booklet: what it is, its format, its st
 
 | Booklet | What | Format | Status |
 |---------|------|--------|--------|
-| [running-list-a6-jott-insert](#running-list-a6-jott-insert) | Recurring chores, Alastair method: weekly + monthly tracker for 2027 | `a6-jott-insert` | ✅ printed, in the Jottbook |
+| [recurring-weekly-a6-jott-insert](#recurring-weekly-a6-jott-insert) | Recurring chores, weekly: one quarter per page, 21 chores a page | `a6-jott-insert` | ⏭️ period options, test print |
+| [recurring-monthly-a6-jott-insert](#recurring-monthly-a6-jott-insert) | Recurring chores, monthly: the year on one page, 21 chores a page | `a6-jott-insert` | ⏭️ period options, test print |
+| [recurring-weekly-monthly-a6-jott-insert](#recurring-weekly-monthly-a6-jott-insert) | Recurring chores, Alastair method: weekly + monthly for 2027 | `a6-jott-insert` | ✅ printed, in the Jottbook; replaced by the two above (too few chores) |
 | [calendar-a6-jott-insert](#calendar-a6-jott-insert) | Calendar 2027 as a day list to write in, next to a weekly planner | `a6-jott-insert` | ⏭️ test print |
 | [calendar-a6-home](#calendar-a6-home) | The same calendar on home A6 (where it was first built) | `a6-home` | ⏸️ on hold |
-| [weekly-a6-jott-tip-in](#weekly-a6-jott-tip-in) | Weekly planner as tip-ins: a leaf a week, the week on the front, notes on the back | `a6-jott-tip-in` | ⏭️ test print |
+| [weekly-a6-jott-tip-in](#weekly-a6-jott-tip-in) | Weekly planner as tip-ins: a leaf a week, the week on the front, notes on the back | `a6-jott-tip-in` | ⏭️ final print |
 | [weekly-a6-jott-insert](#weekly-a6-jott-insert) | Weekly planner, one week per page, a month per insert: habits, the week, tasks | `a6-jott-insert` | ⏸️ on hold (the tip-in goes first) |
 
-## running-list-a6-jott-insert
+## recurring-weekly-a6-jott-insert
 
-A tracker for recurring chores: write a chore with its interval, dot where it's next due, cross it when done.
-Weekly (half a year per spread) and monthly (the year on one spread).
-Design and decisions: [booklets/running-list-a6-jott-insert/README.md](booklets/running-list-a6-jott-insert/README.md).
+Recurring chores, weekly: one quarter per page (13–14 weeks × 3 mm) beside the names, 6 mm rows,
+21 chores per page; a booklet per quarter. Its sibling **recurring-monthly-a6-jott-insert**: the year on one page
+(12 months × 3 mm). Both draw `/lib/components/recurring.typ` (promoted from recurring-weekly-monthly-a6-jott-insert). Decisions:
+[weekly README](booklets/recurring-weekly-a6-jott-insert/README.md), [monthly README](booklets/recurring-monthly-a6-jott-insert/README.md).
 
 | #   | Step                                                          | Status |
 |-----|---------------------------------------------------------------|--------|
-| R1 | Design (studio mockups): Alastair-style tracker, weekly (half a year per spread) + monthly (year per spread); styles classic / classic-lines / modern by role | ✅ |
+| RW1 | Design (mockup): a quarter per page on a 3 mm grid, name field takes the rest, 6 mm rows; monthly as its own booklet, the year on one page | ✅ |
+| RW2 | Shared `lib/components/recurring.typ` (dates, drawing, `recurring-page`, cover, `recurring-layout` + `recurring-theme`); recurring-weekly-monthly-a6-jott-insert uses it, pixel-identical. Booklets `recurring-weekly-` (`quarter`, `pages`) and `recurring-monthly-a6-jott-insert` (`pages`); library grid step `fine` 3 mm | ✅ |
+| RW3 | Period options: December 2026 now, then Q1 2027 (weekly) and the monthly across the year boundary | ⏭️ |
+| RW4 | Test print: 3 mm grid text and two-digit dates, 6 mm rows for handwriting | |
+| RW5 | Print December 2026, then Q1 2027; in the Jottbook | |
+
+## recurring-weekly-monthly-a6-jott-insert
+
+Recurring chores: write a chore with its interval, dot where it's next due, cross it when done.
+Weekly (half a year per spread) and monthly (the year on one spread).
+Design and decisions: [booklets/recurring-weekly-monthly-a6-jott-insert/README.md](booklets/recurring-weekly-monthly-a6-jott-insert/README.md).
+
+| #   | Step                                                          | Status |
+|-----|---------------------------------------------------------------|--------|
+| R1 | Design (studio mockups): Alastair-style, weekly (half a year per spread) + monthly (year per spread); styles classic / classic-lines / modern by role | ✅ |
 | R2 | Booklet + calibration sheet (`calibrate=true`); print order `order=reading` for uncut test sheets; variants to their own files (`task print:variants`); print marks: fold and trim ticks at both ends of each half, no horizontal trim ticks | ✅ |
 | R3 | Modern chosen on paper: name field 4 % fill, no contour; axis 20 % 0.2 pt to the spine edge; dot 0.24 mm black; month line 20 % 0.2 pt | ✅ |
 | R4 | Print test again; validate the vertical offset (one page came out shorter): imposition measured exact (all halves 6.7 / 6.8 mm, cut at 148.5); printer recalibrated, booklet prints correctly. Modern is the default style | ✅ |
@@ -61,11 +78,11 @@ and name days printed in handwriting. Options: [booklets/calendar-a6-jott-insert
 
 | #   | Step                                                          | Status |
 |-----|---------------------------------------------------------------|--------|
-| C1 | Design (mockups): calendar-only month spreads compared (week grid, weeks as columns, day lists, future log) → day list, 5 mm (2 rows a day) or 3.55 mm (4 rows a day) | ✅ |
-| C2 | First build, on home A6 (`calendar-a6-home`): day list on the library grid, `grid` / `paging` inputs (rolling or by month); holidays + observances from `day-info`, birthdays + name days from `day-family` in Caveat | ✅ |
-| C3 | On the Jottbook insert: `calendar-a6-jott-insert`; the day list promoted to `lib/components/day-list.typ`; title 12 pt to fit 77 mm (the build fails if a title doesn't fit); date box 2 × 1, notes on the right on grid rows (week · month on one line, holidays from the top, people from the bottom), text sized from the grid; one `theme` by role in `style.typ`; 3.55 mm only (5 mm: notes not implemented) | ✅ |
-| C4 | Style on paper, calibration sheet (`calibrate=true`, made-up days with every annotation case): day-off fill 4 % (from 12 %; ladders 3–12 %, then 1–4 %); notes (markings, holidays, people + icons) 85 % ink; rules and dots from the specimen (F3.11) | ✅ |
-| C5 | Test print the whole booklet: cut, trim, punch, fold, put it in the Jottbook; review on real days (label crowding, text on the grid, page titles) | ⏭️ |
+| RW1 | Design (mockups): calendar-only month spreads compared (week grid, weeks as columns, day lists, future log) → day list, 5 mm (2 rows a day) or 3.55 mm (4 rows a day) | ✅ |
+| RW2 | First build, on home A6 (`calendar-a6-home`): day list on the library grid, `grid` / `paging` inputs (rolling or by month); holidays + observances from `day-info`, birthdays + name days from `day-family` in Caveat | ✅ |
+| RW3 | On the Jottbook insert: `calendar-a6-jott-insert`; the day list promoted to `lib/components/day-list.typ`; title 12 pt to fit 77 mm (the build fails if a title doesn't fit); date box 2 × 1, notes on the right on grid rows (week · month on one line, holidays from the top, people from the bottom), text sized from the grid; one `theme` by role in `style.typ`; 3.55 mm only (5 mm: notes not implemented) | ✅ |
+| RW4 | Style on paper, calibration sheet (`calibrate=true`, made-up days with every annotation case): day-off fill 4 % (from 12 %; ladders 3–12 %, then 1–4 %); notes (markings, holidays, people + icons) 85 % ink; rules and dots from the specimen (F3.11) | ✅ |
+| RW5 | Test print the whole booklet: cut, trim, punch, fold, put it in the Jottbook; review on real days (label crowding, text on the grid, page titles) | ⏭️ |
 | C6 | Final print and bind | |
 
 Later: notes on the 5 mm grid; the year as an input once 2028 data exists.
@@ -88,8 +105,8 @@ Back: notes for the same week (week label, **Notatki**, dots). Both weeklies dra
 |-----|---------------------------------------------------------------|--------|
 | T1 | Design: two sides of a leaf compared (B tasks on the back, C habits as rows, D split on Thursday, E notes on the back, F one change this week) → E | ✅ |
 | T2 | Week page promoted to `lib/components/week.typ` (blocks, pages, dates, shared `week-layout` + `week-theme`; booklets `merge` their own looks); insert unchanged (pixel-compared). Shared style: 1 pt rule under the week label; Tydzień day lines `regular`, weekend lines `strong`, the 1st of a month black. Booklet: inputs `YEAR` + `week` (ISO), `weeks` (default 4: one A4 sheet), `dated=false`. Options: [README](booklets/weekly-a6-jott-tip-in/README.md) | ✅ |
-| T3 | Test print one sheet (4 weeks): cut, flap, glue in week by week; review the new rules, band tint, habit header, Zadania size | ⏭️ |
-| T4 | Final print | |
+| T3 | Test print one sheet (4 weeks): cut, flap, glue in week by week; review the new rules, band tint, habit header, Zadania size. Printed 2026-12-13: all fits | ✅ |
+| T4 | Final print | ⏭️ |
 
 ## weekly-a6-jott-insert
 
@@ -133,7 +150,7 @@ Later: the right-hand page as a different page (not decided; for now every page 
 | F2.3 | `lib/formats.typ` (`a6-home`) + docs diagrams + `booklets/format-test`                  | ✅ |
 | F2.4 | Print `format-test`: dead zone ≈ 4 mm sides, ≈ 2.5 mm bottom (inside our 5 / 6.75 mm margins, no change); found 3 mm vertical duplex offset → F5.3 | ✅ |
 | F2.5 | Format `a6-jott-insert` (85 × 148.5, 5 mm punched corners, outer margin 3 mm) + specimen `format-test-a6-jott-insert` (trim rulers, punch outline, fit checklist) | ✅ |
-| F2.6 | Print, trim, punch, fold, test-fit in the Jottbook: fits, proven by the running list (R5), no width / margin changes | ✅ |
+| F2.6 | Print, trim, punch, fold, test-fit in the Jottbook: fits, proven by recurring-weekly-monthly-a6-jott-insert (R5), no width / margin changes | ✅ |
 | F2.7 | Format `a6-jott-tip-in`: a leaf glued into the Jottbook by an 8 mm flap folded under it (fold = hinge), 88 × 148.5 (the middle page is 90 from the sewing, fold ≈ 2 mm off the gutter); layout `tip-in-a4` (4 leaves per A4, fronts left, backs right, fore-edges at the middle cut) + specimen `format-test-a6-jott-tip-in` | ✅ |
 | F2.8 | Print, cut, punch, fold the flap, tape into the Jottbook (middle and front): fit, hinge, duplex. **Fits** (2026-12-11, second print: leaf 88 mm, flap 8 mm). First print: scaled to 97 % (SumatraPDF `PrintScale` shrink → `none`); fold ticks read as cut ticks, so the flap (then 17 mm, unmarked) was cut off → flap 8 mm with labelled marks (solid `cut`, dashed `fold`), `HINGE` label dropped | ✅ |
 
@@ -170,7 +187,7 @@ Output, one entry per day in the range (committed, so builds don't need Python):
 | F4.3 | `task data`: runs the generator, skipped when up to date (Taskfile `sources` / `generates`) | ✅ |
 | F4.4 | `lib/data.typ`: `calendar-pl`, `day-key(d)`, `day-info(d)`; used by the calendars | ✅ |
 | F4.5 | Private family calendar: Google Calendar export (manual, safest) saved as `data/private/family_calendar.ics` → `tools/calendar_private.py` → `family_calendar.json` (gitignored), birthdays + name days only; `task data:private`, empty days without the `.ics`; `day-family(d)` in `lib/data.typ` | ✅ |
-| F4.6 | Time is explicit: dated booklets require `YEAR` (calendars, running list), data per year (`task data YEAR=…` → `calendar-pl-<year>.json`, `family_calendar-<year>.json`, Dec of the year before → Jan of the year after), loaded with `calendar-data(year)`; missing year, file or day stops the build; output files carry the year (`calendar-2027-a6-jott-insert.pdf`) | ✅ |
+| F4.6 | Time is explicit: dated booklets require `YEAR` (calendars, recurring), data per year (`task data YEAR=…` → `calendar-pl-<year>.json`, `family_calendar-<year>.json`, Dec of the year before → Jan of the year after), loaded with `calendar-data(year)`; missing year, file or day stops the build; output files carry the year (`calendar-2027-a6-jott-insert.pdf`) | ✅ |
 
 General name days (imieniny): skipped. There's no open dataset, and full lists are too long for an A6 day cell.
 Family name days come from F4.5.
